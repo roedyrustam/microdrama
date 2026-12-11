@@ -17,37 +17,37 @@ import urllib.request
 from typing import Any
 
 REPO_OWNER = "roedyrustam"
-REPO_NAME = "microdarama"
+REPO_NAME = "microdrama"
 _SAFE_SLUG_RE = re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
 
 CURATED_TOPICS = [
     "microdrama",
-    "ai-film",
     "ai-video",
+    "ai-film",
+    "agent-skills",
+    "ai-agents",
+    "mcp-server",
+    "claude-code",
+    "gemini-cli",
+    "cursor-rules",
     "prompt-engineering",
-    "video-generation",
     "screenplay",
+    "storyboard",
+    "vertical-video",
     "kling-ai",
+    "veo3",
     "sora",
     "runway",
-    "veo3",
-    "wan-ai",
-    "flux",
-    "production-system",
-    "ai-director",
-    "cinematography",
-    "storyboard",
-    "mcp-server",
-    "gemini-extension",
-    "claude-plugin",
-    "vertical-video",
+    "comfyui",
+    "open-source",
+    "python",
 ]
 
 REPO_DESCRIPTION = (
-    "Precision AI Live-Action Video & Microdrama Production System v3.0 — "
-    "7-Gate Workflow, 25-Point Verifier, MCP Server, Multi-Model Exporter & Live Studio."
+    "Precision AI Live-Action Video & Microdrama Production System v4.0 — "
+    "7-Gate Workflow, 30-Point Verifier, MCP Server v2, Multi-Model & NLE Exporter, Live Studio."
 )
-REPO_HOMEPAGE = "https://github.com/roedyrustam/microdarama"
+REPO_HOMEPAGE = "https://github.com/roedyrustam/microdrama"
 
 
 def resolve_github_token() -> str | None:
@@ -125,7 +125,7 @@ def fetch_remote_metadata(owner: str, repo: str, token: str | None = None) -> di
     url = f"https://api.github.com/repos/{owner}/{repo}"
     headers = {
         "Accept": "application/vnd.github+json",
-        "User-Agent": "Microdrama-RepoTopics/3.0",
+        "User-Agent": "Microdrama-RepoTopics/4.0",
     }
     if token:
         headers["Authorization"] = f"Bearer {token}"
@@ -162,7 +162,7 @@ def sync_github_metadata(
     headers = {
         "Authorization": f"Bearer {token}",
         "Accept": "application/vnd.github+json",
-        "User-Agent": "Microdrama-RepoTopics/3.0",
+        "User-Agent": "Microdrama-RepoTopics/4.0",
         "Content-Type": "application/json",
     }
     results: dict[str, Any] = {}

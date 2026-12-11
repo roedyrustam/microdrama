@@ -10,9 +10,11 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-3fa34d?style=flat-square)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B%20Stdlib%20Only-1c2a4a?style=flat-square)](assets/tools/check_prompts.py)
 [![Checks](https://img.shields.io/badge/Verifier-30%20Automated%20Checks-18b981?style=flat-square)](#peningkatan-utama-v20)
-[![GitHub Topics](https://img.shields.io/badge/GitHub%20Topics-20%20Curated-blueviolet?style=flat-square)](https://github.com/roedyrustam/microdarama)
+[![MCP Server](https://img.shields.io/badge/MCP%20v2-14%20Tools%20%2B%20Resources%20%2B%20Prompts-0ea5e9?style=flat-square)](assets/tools/microdrama_mcp.py)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-f59e0b?style=flat-square)](CONTRIBUTING.md)
+[![GitHub Topics](https://img.shields.io/badge/GitHub%20Topics-20%20Curated-blueviolet?style=flat-square)](https://github.com/roedyrustam/microdrama)
 
-[Kenapa Microdrama](#kenapa-microdrama) · [Peningkatan v2.0](#peningkatan-utama-v20) · [Alur 7 Gerbang](#alur-kerja-7-gerbang) · [Quick Start CLI](#quick-start-cli) · [Arsitektur](#tata-letak-berkas)
+[Kenapa Microdrama](#kenapa-microdrama) · [Alur 7 Gerbang](#alur-kerja-7-gerbang) · [Quick Start CLI](#quick-start-cli) · [Arsitektur](#tata-letak-berkas) · [Berkontribusi](#ikut-mengembangkan--contributing)
 
 </div>
 
@@ -130,43 +132,47 @@ Instalasi global (`sync-plugin --global`) otomatis menempatkan dan memverifikasi
 ## Tata Letak Berkas
 
 ```text
-├── plugin.json                    # Manifes plugin Antigravity (v2.1.0)
-├── gemini-extension.json          # Manifes Gemini CLI extension (v2.1.0)
-├── SKILL.md                       # Instruksi master 7 gerbang untuk AI Agent
-├── CODEX.md                       # Pintu masuk OpenAI Codex / ChatGPT agent
-├── PRD.md · ERD.md · DOCUMENTATION.md
-├── .claude-plugin/                # Manifes plugin & marketplace Claude (v2.1.0)
-├── .codex-plugin/                 # Manifes plugin ChatGPT / OpenAI Codex (v2.1.0)
-├── .codex/
-│   └── rules/microdrama.md        # Aturan aktivasi Codex / ChatGPT
-├── agents/
-│   └── microdrama-director.md     # Subagen spesialis 7 Gerbang & 14 Aturan Keras
-├── rules/
-│   └── AGENTS.md                  # Aturan aktivasi otomatis plugin Microdrama
-├── skills/
-│   └── microdrama/                # Cerminan skill tersinkronisasi SHA-256
-├── references/
-│   ├── brief.md                 # Gerbang 1: 2 kartu tanya, aturan zero-default
-│   ├── konsep.md                # Gerbang 2 & 4: format, sumbu 180°, shot berisiko, split 4-30s
-│   ├── copywriting.md           # Hukum anti-generik, detektor klise, pacing bicara, rubrik
-│   ├── cast.md                  # Gerbang 3: blok panjang/pendek, wajah biasa, set, properti
-│   ├── prompt-aset.md           # Gerbang 5: sheet 3 panel berlabel nama, plate sudut wide
-│   ├── prompt-video.md          # Gerbang 6: 11 blok + CONTINUITY + triad lokasi ganda
-│   ├── verifikasi.md            # Gerbang 7: 25 cek otomatis, 24 gejala, loop perbaikan
-│   └── model-profiles.md        # Panduan pemetaan ke Kling, Seedance, Veo, Sora, Flux, GPT Image
+├── plugin.json · gemini-extension.json · pyproject.toml   # Manifes lintas platform & Python wheel (v4.0.0)
+├── SKILL.md · CLAUDE.md · CODEX.md                        # Pintu masuk AI Agent (Antigravity, Gemini, Claude, Codex)
+├── PRD.md · ERD.md · DOCUMENTATION.md · CHANGELOG.md      # Spesifikasi arsitektur & riwayat rilis
+├── CONTRIBUTING.md · CODE_OF_CONDUCT.md · SECURITY.md     # Panduan kontribusi komunitas open-source
+├── .github/
+│   ├── workflows/ci.yml                                   # CI matrix Python 3.10-3.14 (Linux/Windows/macOS)
+│   ├── ISSUE_TEMPLATE/                                    # Template Bug, Feature, & New Model Profile
+│   └── PULL_REQUEST_TEMPLATE.md                           # Checklist PR wajib (unittest, verifier, SHA-256 parity)
+├── agents/microdrama-director.md                          # Subagen spesialis 7 Gerbang & 14 Aturan Keras
+├── rules/AGENTS.md                                        # Aturan aktivasi otomatis plugin Microdrama
+├── skills/microdrama/                                     # Cerminan skill tersinkronisasi SHA-256
+├── references/                                            # 8 manual produksi per gerbang + model-profiles.md
 ├── assets/
-│   ├── template/                # 7 kerangka kosong proyek baru
+│   ├── template/                                          # 7 kerangka kosong proyek baru
 │   ├── tools/
-│   │   ├── check_prompts.py     # Verifikator otomatis 25-poin (--json, --strict)
-│   │   ├── microdrama_cli.py    # CLI init, add-ep, status, sync, board.html, export, check, sync-plugin
-│   │   └── dissect_video.py     # Diagnosa 24 gejala, analisis ffmpeg, branch/promote
+│   │   ├── check_prompts.py                               # Verifikator otomatis 30-poin (--json, --strict)
+│   │   ├── microdrama_cli.py                              # CLI orchestrator (init, sync, board, serve, export, export-srt, doctor)
+│   │   ├── microdrama_mcp.py                              # Stdlib MCP Server v2 (14 tools + Resources + Prompts)
+│   │   ├── dissect_video.py                               # Dissector v2 (24 gejala, ffmpeg cut/freeze-detect, Whisper, branch/promote)
+│   │   ├── topic_generator.py                             # Generator topik kombinatorial (ID/EN + episode arc)
+│   │   ├── repo_topics.py                                 # Sinkronisasi topics & metadata GitHub REST API
+│   │   └── microdrama_pkg/                                # Modul inti (parser, sync_engine, exporters, studio_html, studio_server, plugin_sync)
 │   └── contoh/
-│       ├── alamat-yang-sama/    # Proyek lengkap 3 ep × 30s (multi-plate & reuse)
-│       ├── unit-7/              # Proyek lengkap Unit 7 Ep 01
-│       └── cast.md, konsep.md, prompt-video.md, rafa_sheet.png (referensi potongan)
+│       ├── alamat-yang-sama/                              # Proyek lengkap 3 ep × 30s (lolos 30 cek + board.html v4.0)
+│       └── unit-7/                                        # Proyek lengkap Unit 7 Ep 01 (lolos 30 cek + board.html v4.0)
 └── tests/
-    └── test_microdrama.py       # Pengujian otomatis komprehensif
+    └── test_microdrama.py                                 # Suite pengujian otomatis unit & integrasi
 ```
+
+---
+
+## Ikut Mengembangkan / Contributing
+
+Siapa pun sangat dipersilakan untuk fork, melaporkan *failure mode* baru, atau mengirim Pull Request!
+Baca panduan lengkap di [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md), dan [SECURITY.md](SECURITY.md).
+
+**Ide Kontribusi Cepat (*Good First Contributions*):**
+- Tambah adaptor model AI video baru di `assets/tools/microdrama_pkg/exporters.py` & `references/model-profiles.md`.
+- Tambah pola gejala pasca-generate #25+ di `assets/tools/dissect_video.py` dari hasil uji klip nyata.
+- Tambah aturan verifikasi semantik #31+ di `assets/tools/check_prompts.py`.
+- Tambah pack genre baru di `assets/tools/topic_generator.py` atau proyek benchmark lengkap di `assets/contoh/`.
 
 ---
 

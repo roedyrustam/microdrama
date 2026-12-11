@@ -1,0 +1,32 @@
+name: Feature Request / New Rule
+description: Usulkan fitur baru, aturan Verifier (#31+), gejala Dissector (#25+), atau genre Topik baru.
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area Pengembangan
+      options:
+        - Verifier (check_prompts.py)
+        - Live Studio (board.html / serve)
+        - Multi-Model / NLE Exporter
+        - MCP Server (tools / resources / prompts)
+        - Dissector / Post-Gen Repair (SYMPTOMS)
+        - Topic Generator (Genre / Premis)
+        - Dokumentasi / Benchmark Proyek
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Masalah Produksi yang Ingin Dipecahkan
+      description: Ceritakan failure mode AI video atau hambatan alur kerja yang Anda alami.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Usulan Solusi (Tetap Zero-Dependency)
+    validations:
+      required: true

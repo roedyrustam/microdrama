@@ -1,0 +1,33 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Packaging & virtual environments
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Local Microdrama runtime state & generated exports
+.microdrama-state.json
+microdrama-export*.json
+*-prev-backup.md
+srt/
+vtt/
+edl/
+dissect/
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

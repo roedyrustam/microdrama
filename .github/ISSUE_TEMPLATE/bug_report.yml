@@ -1,0 +1,33 @@
+name: Bug Report
+description: Laporkan bug pada CLI, Verifier 30-Poin, Live Studio, MCP Server, atau Dissector.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Deskripsi Bug / Bug Description
+      description: Jelaskan masalah yang terjadi secara singkat dan jelas.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Langkah Reproduksi / Steps to Reproduce
+      placeholder: |
+        1. Jalankan `python assets/tools/microdrama_cli.py ...`
+        2. Lihat error / perilaku tak terduga
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Lingkungan (OS & Versi Python)
+      placeholder: "Windows 11 / Ubuntu 24.04 · Python 3.12 · Microdrama v4.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output `microdrama_cli.py doctor` atau Traceback
+      render: shell

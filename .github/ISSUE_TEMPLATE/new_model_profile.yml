@@ -1,0 +1,26 @@
+name: New AI Model Profile / Exporter Adapter
+description: Usulkan profil & adaptor ekspor untuk model AI gambar/video baru (mis. Hailuo, Vidu, Luma, dll.).
+title: "[Model]: "
+labels: ["enhancement", "model-profile"]
+body:
+  - type: input
+    id: model_name
+    attributes:
+      label: Nama & Versi Model AI
+      placeholder: "Contoh: Vidu Q3 / Hailuo 03 / Luma Ray 3"
+    validations:
+      required: true
+  - type: input
+    id: limits
+    attributes:
+      label: Batas Durasi, Rasio & Slot Referensi
+      placeholder: "Contoh: 5-15 detik, maks 4 reference images, batas 2500 karakter"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Catatan Perilaku Model & Sintaks Adaptor
+      description: Bagaimana model ini menerima reference images, negative prompt, atau storyboard cards?
+    validations:
+      required: true
