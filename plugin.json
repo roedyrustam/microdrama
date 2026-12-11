@@ -1,0 +1,18 @@
+{
+  "name": "microdrama",
+  "displayName": "Microdrama",
+  "version": "4.0.0",
+  "description": "Precision AI live-action video architecture & prompt engineering system v4.0 — 7 gated workflows, native microdrama-director subagent, modular stdlib engine, 30-point semantic verifier, MCP Server v2 (14 tools + resources + prompts), multi-model JSON & SRT/VTT/EDL NLE exporter, Live Studio v4.0 (board.html + hardened serve), combinatorial topic generator, and ffmpeg/Whisper post-gen clip dissection.",
+  "author": {
+    "name": "Roedy Rustam",
+    "url": "https://github.com/roedyrustam"
+  },
+  "homepage": "https://github.com/roedyrustam/microdarama",
+  "repository": "https://github.com/roedyrustam/microdarama",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Buat microdrama vertikal baru dari awal melalui 7 gerbang produksi",
+    "Verifikasi seluruh berkas proyek microdrama dengan check_prompts.py --strict",
+    "Bangun Live Studio v3.0 (board.html / serve) atau ekspor adaptor JSON & SRT"
+  ]
+}

@@ -1,0 +1,14 @@
+---
+description: Microdrama v3.0 live-action AI video 7-gate production planner, verifier, and prompt supervisor
+globs: ["**/*.md"]
+alwaysApply: false
+---
+
+# Microdrama v3.0 — Cursor Rules
+
+Activate whenever planning, scripting, auditing, or writing prompts for live-action AI video (vertical microdrama, short films, scenes, trailers).
+
+- Read `SKILL.md` and gate manuals in `references/`. Never call media-generation APIs directly.
+- Enforce the **7 Production Gates** with **3 Mandatory Approval Stops** (Gate 2 `konsep.md`, Gate 3 `cast.md`/`set.md`, Gate 4 `epNN/naskah.md`).
+- Enforce **Zero-Default Brief** and all **14 Hard Rules** (no ratios/fps/model names/filenames inside prompt blocks; spoken numbers spelled as words; ≤ 3.2 wps; peephole zero-person rule; crowd anti-sync rule).
+- Use `python assets/tools/microdrama_cli.py` (or MCP server `python assets/tools/microdrama_mcp.py`) for `init`, `add-ep`, `status`, `sync`, `check --strict`, `board`, `serve`, `export --target <model>`, `export-srt`, `dissect`, and `doctor`.

@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "microdrama"
+version = "4.0.0"
+description = "Precision AI Live-Action Video & Microdrama Production System — 7-Gate Workflow, 30-Point Verifier, Stdlib MCP Server v2, Multi-Model & NLE Exporter, and Live Studio v4.0."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+  {name = "Roedy Rustam"},
+]
+keywords = ["microdrama", "ai-video", "prompt-engineering", "screenplay", "mcp-server", "storyboard"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/roedyrustam/microdarama"
+Repository = "https://github.com/roedyrustam/microdarama"
+
+[project.scripts]
+microdrama = "microdrama_tools.microdrama_cli:main"
+microdrama-check = "microdrama_tools.check_prompts:main"
+microdrama-dissect = "microdrama_tools.dissect_video:main"
+microdrama-mcp = "microdrama_tools.microdrama_mcp:main"
+
+[tool.setuptools]
+package-dir = {
+  "microdrama_tools" = "assets/tools",
+  "microdrama_tools._data.template" = "assets/template",
+  "microdrama_tools._data.references" = "references",
+}
+packages = [
+  "microdrama_tools",
+  "microdrama_tools.microdrama_pkg",
+  "microdrama_tools._data.template",
+  "microdrama_tools._data.references",
+]
+include-package-data = true
+
+[tool.setuptools.package-data]
+"microdrama_tools._data.template" = ["*.md"]
+"microdrama_tools._data.references" = ["*.md"]

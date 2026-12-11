@@ -1,0 +1,38 @@
+name: Microdrama CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.10", "3.12", "3.14"]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit & integration test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Run 30-point verifier on benchmarks (--strict)
+        run: |
+          python assets/tools/check_prompts.py assets/contoh/alamat-yang-sama --strict
+          python assets/tools/check_prompts.py assets/contoh/unit-7 --strict
+
+      - name: Verify SHA-256 plugin parity
+        run: python assets/tools/microdrama_cli.py sync-plugin --check
+
+      - name: Verify Doctor diagnostics
+        run: python assets/tools/microdrama_cli.py doctor --json

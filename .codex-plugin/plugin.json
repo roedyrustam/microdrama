@@ -1,0 +1,55 @@
+{
+  "name": "microdrama",
+  "displayName": "Microdrama",
+  "version": "4.0.0",
+  "description": "Precision AI live-action video architecture & prompt engineering system v4.0 — 7 gated workflows, modular stdlib engine, MCP Server v2 (14 tools + resources + prompts), 30-point semantic verifier, multi-model & SRT/VTT/EDL exporter, Live Studio v4.0, and ffmpeg/Whisper clip dissection.",
+  "homepage": "https://github.com/roedyrustam/microdarama",
+  "repository": "https://github.com/roedyrustam/microdarama",
+  "license": "MIT",
+  "logo": "assets/logo.svg",
+  "icon": "assets/logo.svg",
+  "author": {
+    "name": "Roedy Rustam",
+    "url": "https://github.com/roedyrustam"
+  },
+  "keywords": [
+    "ai-video",
+    "microdrama",
+    "short-film",
+    "prompt-writing",
+    "shot-list",
+    "character-sheet",
+    "screenwriting",
+    "video-prompt",
+    "continuity-verifier",
+    "mcp-server",
+    "production-board"
+  ],
+  "platforms": {
+    "antigravity": {
+      "entry": "rules/AGENTS.md",
+      "config": "plugin.json",
+      "skillsDir": "skills/"
+    },
+    "gemini": {
+      "entry": "SKILL.md",
+      "config": "gemini-extension.json",
+      "skillsDir": "skills/"
+    },
+    "codex": {
+      "entry": "CODEX.md",
+      "rulesDir": ".codex/rules/",
+      "skillsDir": "skills/"
+    },
+    "claude": {
+      "entry": "CLAUDE.md",
+      "config": ".claude-plugin/plugin.json",
+      "skillsDir": "skills/"
+    },
+    "cursor": {
+      "entry": ".cursor/rules/microdrama.mdc",
+      "rulesDir": ".cursor/rules/",
+      "skillsDir": "skills/"
+    }
+  }
+}

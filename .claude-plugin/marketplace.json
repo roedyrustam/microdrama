@@ -1,0 +1,35 @@
+{
+  "name": "microdrama",
+  "description": "Microdrama v3.0 — Precision AI live-action video planner, director subagent, stdlib MCP server, 25-point prompt verifier, multi-model exporter, Live Studio v3.0, and post-generation clip dissector.",
+  "owner": {
+    "name": "Roedy Rustam",
+    "url": "https://github.com/roedyrustam"
+  },
+  "plugins": [
+    {
+      "name": "microdrama",
+      "source": "./",
+      "displayName": "Microdrama",
+      "description": "Microdrama series, short films and single scenes planned through 7 gates with 3 approvals: concept, locked cast/set bible, shot list with 180-degree blocking & risk audit, 3-panel sheet prompts, wide-matched plates, and 11-block video prompts (4–30s). Includes microdrama-director subagent, stdlib MCP server, gate status inspector, multi-model JSON & SRT exporter, 25-point semantic checker, auto-sync CLI, Live Production Studio v3.0 (board.html & serve), and post-gen repair loop.",
+      "version": "3.0.0",
+      "author": {
+        "name": "Roedy Rustam",
+        "url": "https://github.com/roedyrustam"
+      },
+      "homepage": "https://github.com/roedyrustam/microdarama",
+      "license": "MIT",
+      "keywords": [
+        "ai-video",
+        "microdrama",
+        "short-film",
+        "prompt-writing",
+        "shot-list",
+        "character-sheet",
+        "screenwriting",
+        "video-prompt",
+        "mcp-server",
+        "production-board"
+      ]
+    }
+  ]
+}
