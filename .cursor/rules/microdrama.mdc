@@ -1,14 +1,14 @@
 ---
-description: Microdrama v3.0 live-action AI video 7-gate production planner, verifier, and prompt supervisor
+description: Microdrama v4.1 live-action AI video 7-gate production planner, Google Flow policy guard, verifier, and prompt supervisor
 globs: ["**/*.md"]
 alwaysApply: false
 ---
 
-# Microdrama v3.0 — Cursor Rules
+# Microdrama v4.1 — Cursor Rules
 
-Activate whenever planning, scripting, auditing, or writing prompts for live-action AI video (vertical microdrama, short films, scenes, trailers).
+Activate whenever planning, scripting, auditing, or writing prompts for live-action AI video (vertical microdrama, short films, scenes, trailers, and historical content for Google Flow).
 
-- Read `SKILL.md` and gate manuals in `references/`. Never call media-generation APIs directly.
+- Read `SKILL.md` and gate manuals in `references/` (including `references/google-flow-policy.md`). Never call media-generation APIs directly.
 - Enforce the **7 Production Gates** with **3 Mandatory Approval Stops** (Gate 2 `konsep.md`, Gate 3 `cast.md`/`set.md`, Gate 4 `epNN/naskah.md`).
-- Enforce **Zero-Default Brief** and all **14 Hard Rules** (no ratios/fps/model names/filenames inside prompt blocks; spoken numbers spelled as words; ≤ 3.2 wps; peephole zero-person rule; crowd anti-sync rule).
-- Use `python assets/tools/microdrama_cli.py` (or MCP server `python assets/tools/microdrama_mcp.py`) for `init`, `add-ep`, `status`, `sync`, `check --strict`, `board`, `serve`, `export --target <model>`, `export-srt`, `dissect`, and `doctor`.
+- Enforce **Zero-Default Brief** and all **15 Hard Rules** (no ratios/fps/model names/filenames inside prompt blocks; spoken numbers spelled as words; ≤ 3.2 wps; peephole zero-person rule; crowd anti-sync rule; Google Flow Prominent-People & Historical safety).
+- Use `python assets/tools/microdrama_cli.py` (or MCP server `python assets/tools/microdrama_mcp.py`) for `init`, `add-ep`, `status`, `sync`, `check --strict`, `policy-check --target flow --strict`, `board`, `serve`, `export --target <model>`, `export-srt`, `dissect`, and `doctor`.

@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="icon.svg" width="112" alt="Microdrama v3.0 icon">
+<img src="icon.svg" width="112" alt="Microdrama v4.1 icon">
 
-# Microdrama v4.0 — Precision AI Live-Action Production System
+# Microdrama v4.1 — Precision AI Live-Action Production System
 
-**Rancang film & microdrama AI layaknya produksi sungguhan — dengan Modular Stdlib Engine (`microdrama_pkg`), Verifier 30-Poin, MCP Server v2 (14 Tools + Resources + Prompts), Multi-Model Exporter (Kling, Seedance, Veo 3.1, Sora 2, Runway Gen-4.5, ComfyUI), NLE/Voice Export (SRT/WebVTT/EDL), Live Studio v4.0 (`board.html` & hardened `serve`), subagen `microdrama-director`, dan Dissector v2 (ffmpeg freeze-detect + Whisper).**
+**Rancang film & microdrama AI layaknya produksi sungguhan — dengan Modular Stdlib Engine (`microdrama_pkg`), Verifier 32-Poin, Google Flow Prominent-People & Historical Policy Guard, MCP Server v2 (15 Tools + Resources + Prompts), Multi-Model Exporter (Google Flow, Kling, Seedance, Veo 3.1, Sora 2, Runway Gen-4.5, ComfyUI), NLE/Voice Export (SRT/WebVTT/EDL), Live Studio v4.1 (`board.html` & hardened `serve`), subagen `microdrama-director`, dan Dissector v2 (ffmpeg freeze-detect + Whisper).**
 
-[![Version](https://img.shields.io/badge/version-4.0.0-2f6fd6?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-4.1.0-2f6fd6?style=flat-square)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3fa34d?style=flat-square)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B%20Stdlib%20Only-1c2a4a?style=flat-square)](assets/tools/check_prompts.py)
-[![Checks](https://img.shields.io/badge/Verifier-30%20Automated%20Checks-18b981?style=flat-square)](#peningkatan-utama-v20)
-[![MCP Server](https://img.shields.io/badge/MCP%20v2-14%20Tools%20%2B%20Resources%20%2B%20Prompts-0ea5e9?style=flat-square)](assets/tools/microdrama_mcp.py)
+[![Checks](https://img.shields.io/badge/Verifier-32%20Automated%20Checks-18b981?style=flat-square)](#peningkatan-utama-v20)
+[![MCP Server](https://img.shields.io/badge/MCP%20v2-15%20Tools%20%2B%20Resources%20%2B%20Prompts-0ea5e9?style=flat-square)](assets/tools/microdrama_mcp.py)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-f59e0b?style=flat-square)](CONTRIBUTING.md)
 [![GitHub Topics](https://img.shields.io/badge/GitHub%20Topics-20%20Curated-blueviolet?style=flat-square)](https://github.com/roedyrustam/microdrama)
 
@@ -132,7 +132,7 @@ Instalasi global (`sync-plugin --global`) otomatis menempatkan dan memverifikasi
 ## Tata Letak Berkas
 
 ```text
-├── plugin.json · gemini-extension.json · pyproject.toml   # Manifes lintas platform & Python wheel (v4.0.0)
+├── plugin.json · gemini-extension.json · pyproject.toml   # Manifes lintas platform & Python wheel (v4.1.0)
 ├── SKILL.md · CLAUDE.md · CODEX.md                        # Pintu masuk AI Agent (Antigravity, Gemini, Claude, Codex)
 ├── PRD.md · ERD.md · DOCUMENTATION.md · CHANGELOG.md      # Spesifikasi arsitektur & riwayat rilis
 ├── CONTRIBUTING.md · CODE_OF_CONDUCT.md · SECURITY.md     # Panduan kontribusi komunitas open-source
@@ -140,23 +140,24 @@ Instalasi global (`sync-plugin --global`) otomatis menempatkan dan memverifikasi
 │   ├── workflows/ci.yml                                   # CI matrix Python 3.10-3.14 (Linux/Windows/macOS)
 │   ├── ISSUE_TEMPLATE/                                    # Template Bug, Feature, & New Model Profile
 │   └── PULL_REQUEST_TEMPLATE.md                           # Checklist PR wajib (unittest, verifier, SHA-256 parity)
-├── agents/microdrama-director.md                          # Subagen spesialis 7 Gerbang & 14 Aturan Keras
+├── agents/microdrama-director.md                          # Subagen spesialis 7 Gerbang & 15 Aturan Keras
 ├── rules/AGENTS.md                                        # Aturan aktivasi otomatis plugin Microdrama
 ├── skills/microdrama/                                     # Cerminan skill tersinkronisasi SHA-256
-├── references/                                            # 8 manual produksi per gerbang + model-profiles.md
+├── references/                                            # 9 manual produksi per gerbang + model-profiles.md + google-flow-policy.md
 ├── assets/
 │   ├── template/                                          # 7 kerangka kosong proyek baru
 │   ├── tools/
-│   │   ├── check_prompts.py                               # Verifikator otomatis 30-poin (--json, --strict)
-│   │   ├── microdrama_cli.py                              # CLI orchestrator (init, sync, board, serve, export, export-srt, doctor)
-│   │   ├── microdrama_mcp.py                              # Stdlib MCP Server v2 (14 tools + Resources + Prompts)
-│   │   ├── dissect_video.py                               # Dissector v2 (24 gejala, ffmpeg cut/freeze-detect, Whisper, branch/promote)
-│   │   ├── topic_generator.py                             # Generator topik kombinatorial (ID/EN + episode arc)
+│   │   ├── check_prompts.py                               # Verifikator otomatis 32-poin (--json, --strict)
+│   │   ├── microdrama_cli.py                              # CLI orchestrator (init, sync, board, serve, policy-check, export, export-srt, doctor)
+│   │   ├── microdrama_mcp.py                              # Stdlib MCP Server v2 (15 tools + Resources + Prompts)
+│   │   ├── dissect_video.py                               # Dissector v2 (26 gejala, ffmpeg cut/freeze-detect, Whisper, branch/promote)
+│   │   ├── topic_generator.py                             # Generator topik kombinatorial (ID/EN + sejarah-fiksi + episode arc)
 │   │   ├── repo_topics.py                                 # Sinkronisasi topics & metadata GitHub REST API
-│   │   └── microdrama_pkg/                                # Modul inti (parser, sync_engine, exporters, studio_html, studio_server, plugin_sync)
+│   │   └── microdrama_pkg/                                # Modul inti (parser, policy_guard, sync_engine, exporters, studio_html, studio_server, plugin_sync)
 │   └── contoh/
-│       ├── alamat-yang-sama/                              # Proyek lengkap 3 ep × 30s (lolos 30 cek + board.html v4.0)
-│       └── unit-7/                                        # Proyek lengkap Unit 7 Ep 01 (lolos 30 cek + board.html v4.0)
+│       ├── alamat-yang-sama/                              # Proyek lengkap 3 ep × 30s (lolos 32 cek + board.html v4.1)
+│       ├── unit-7/                                        # Proyek lengkap Unit 7 Ep 01 (lolos 32 cek + board.html v4.1)
+│       └── kawat-1945/                                    # Proyek sejarah 1945 aman Google Flow (3 × 8s, lolos 32 cek + policy-check)
 └── tests/
     └── test_microdrama.py                                 # Suite pengujian otomatis unit & integrasi
 ```

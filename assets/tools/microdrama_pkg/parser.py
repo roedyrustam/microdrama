@@ -25,6 +25,7 @@ WORD_RE = re.compile(r"[A-Za-zÀ-ÿ0-9]+(?:['-][A-Za-zÀ-ÿ0-9]+)*")
 
 MODEL_PROMPT_CHAR_BUDGETS: dict[str, int | None] = {
     "generic": None,
+    "flow": 4000,
     "kling": 2500,
     "seedance": 3500,
     "veo31": 4000,
@@ -68,6 +69,10 @@ def load_project_config(folder: pathlib.Path) -> dict[str, Any]:
         "shot_mode": "multi",
         "target_model": "generic",
         "max_prompt_chars": None,
+        "google_flow_policy": True,
+        "historical_mode": "auto",
+        "blocked_figures": [],
+        "allowed_names": [],
     }
     if not cfg_path.exists():
         return defaults

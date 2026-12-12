@@ -1,6 +1,6 @@
-# Dokumentasi Lengkap — Microdrama v4.0
+# Dokumentasi Lengkap — Microdrama v4.1
 
-> **Bilingual Guide (Bahasa Indonesia & English)**: Panduan lengkap untuk AI Agent, Sutradara, dan Kreator Video AI menggunakan **Microdrama v4.0** (Modular CLI, Verifier 30-Poin, Multi-Model Exporter, SRT/WebVTT/EDL Export, Live Studio v4.0 `serve`, Dissector v2, & Stdlib MCP Server v2).
+> **Bilingual Guide (Bahasa Indonesia & English)**: Panduan lengkap untuk AI Agent, Sutradara, dan Kreator Video AI menggunakan **Microdrama v4.1** (Modular CLI, Verifier 32-Poin, Google Flow Prominent-People & Historical Policy Guard, Multi-Model Exporter `--target flow`, SRT/WebVTT/EDL Export, Live Studio v4.1 `serve`, Dissector v2, & Stdlib MCP Server v2).
 
 ---
 
@@ -80,17 +80,18 @@ AI video tidak gagal secara acak; ia gagal secara **prediktif**:
 
 ### Gerbang 7 · Verifikasi, Studio Visual & Perbaikan (`references/verifikasi.md`)
 ```bash
-# 1. Jalankan 25-point verifier
+# 1. Jalankan 32-point verifier & Google Flow policy guard
 python assets/tools/check_prompts.py film/alamat-yang-sama --strict
+python assets/tools/microdrama_cli.py policy-check assets/contoh/kawat-1945 --target flow --strict
 
 # 2. Sinkronkan blok terkunci (jika ada revisi di cast.md / set.md)
 python assets/tools/microdrama_cli.py sync film/alamat-yang-sama
 
-# 3. Bangun Studio Produksi HTML
+# 3. Bangun Studio Produksi HTML v4.1
 python assets/tools/microdrama_cli.py board film/alamat-yang-sama
 
 # 4. Diagnosis & bedah video pasca-generate
-python assets/tools/dissect_video.py diagnose "tokoh bocor ke sisi lain pintu"
+python assets/tools/dissect_video.py diagnose "tokoh berpengaruh"
 python assets/tools/dissect_video.py analyze hasil_scene1.mp4 --prompt film/alamat-yang-sama/ep01/prompt-video.md
 ```
 
@@ -100,13 +101,14 @@ python assets/tools/dissect_video.py analyze hasil_scene1.mp4 --prompt film/alam
 
 | Perintah | Fungsi |
 |---|---|
-| `python assets/tools/check_prompts.py <folder> [--json] [--strict]` | Validasi 25 poin integritas proyek |
+| `python assets/tools/check_prompts.py <folder> [--json] [--strict]` | Validasi 32 poin integritas proyek & kepatuhan Google Flow |
+| `python assets/tools/microdrama_cli.py policy-check <folder> [--target flow] [--historical] [--strict]` | Audit khusus kebijakan tokoh berpengaruh & konten sejarah Google Flow |
 | `python assets/tools/microdrama_cli.py init <folder> --title "Judul"` | Membuat proyek baru dari template |
 | `python assets/tools/microdrama_cli.py add-ep <folder> 2 --title "Judul Ep"` | Menambah episode baru + daftar reuse otomatis |
 | `python assets/tools/microdrama_cli.py status <folder> [--json] [--strict]` | Memeriksa kesiapan Gerbang 0–7 tanpa mengubah berkas |
 | `python assets/tools/microdrama_cli.py sync <folder>` | Menyelaraskan blok cast/set terkunci & lampiran ke seluruh prompt |
-| `python assets/tools/microdrama_cli.py board <folder>` | Menghasilkan `board.html` Studio v2.1 (WPS, `@Element`, Negative Copy, Pencari 24 Gejala) |
-| `python assets/tools/microdrama_cli.py export <folder> [--out <path>] [--stdout]` | Mengekspor paket JSON terstruktur adaptor multi-model |
+| `python assets/tools/microdrama_cli.py board <folder>` | Menghasilkan `board.html` Studio v4.1 (Flow Policy Badge, WPS, `@Element`, Pencari 26 Gejala) |
+| `python assets/tools/microdrama_cli.py export <folder> [--target flow] [--out <path>] [--stdout]` | Mengekspor paket JSON terstruktur adaptor multi-model (termasuk rencana klip 4–8s `flow`) |
 | `python assets/tools/microdrama_cli.py sync-plugin [--check] [--global]` | Menyinkronkan `SKILL.md`, `agents/`, `assets/`, `references/`, & instalasi global |
 | `python assets/tools/dissect_video.py diagnose "<gejala>"` | Mencari akar masalah & perbaikan bedah 1-2 kalimat |
 | `python assets/tools/dissect_video.py analyze <mp4> --prompt <md>` | Membedah cut video via `ffmpeg` dan membandingkannya dengan timecode shot |

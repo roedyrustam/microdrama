@@ -62,6 +62,7 @@ watermark, logo.
 - **Label nama tercetak:** `A clean white sans-serif label reading <NAMA> printed in the lower left corner of the left panel.` Tanpa label nama tercetak, sheet rentan tertukar saat user melampirkan 2–3 berkas gambar sekaligus di AI video.
 - **`missing head` & `different faces between panels`:** Wajib ada di daftar `Avoid:`. Model AI gambar sering memotong kepala pada panel badan saat deskripsi wardrobe mendominasi.
 - **Latar abu-abu gelap netral polos (`neutral dark grey seamless studio backdrop`):** Mencegah model video meniru pola ruangan studio ke dalam adegan film.
+- **Kepatuhan Google Flow (Tokoh Berpengaruh & Konten Sejarah):** Dilarang keras menuliskan nama tokoh sejarah/politik/publik nyata di dalam `THE PERSON`, `label reading ...`, maupun di daftar `Avoid:`! Untuk proyek sejarah, kunci tokoh sebagai saksi fiktif biasa (`Original fictional period character, ordinary non-famous face, not based on any real historical or public figure.`) — baca `references/google-flow-policy.md`.
 
 ### Yang Boleh Disesuaikan pada Sheet
 - Ekspresi wajah di `LEFT PANEL` boleh sedikit disesuaikan jika karakter memiliki ekspresi khas, namun mulut tetap tertutup rapat.

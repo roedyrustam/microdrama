@@ -1,10 +1,10 @@
-"""Microdrama v4.0 internal zero-dependency package."""
+"""Microdrama v4.1 internal zero-dependency package."""
 from __future__ import annotations
 
 import pathlib
 from importlib import resources
 
-PLUGIN_VERSION = "4.0.0"
+PLUGIN_VERSION = "4.1.0"
 
 PKG_DIR = pathlib.Path(__file__).resolve().parent
 TOOLS_DIR = PKG_DIR.parent

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "microdrama"
-version = "4.0.0"
-description = "Precision AI Live-Action Video & Microdrama Production System — 7-Gate Workflow, 30-Point Verifier, Stdlib MCP Server v2, Multi-Model & NLE Exporter, and Live Studio v4.0."
+version = "4.1.0"
+description = "Precision AI Live-Action Video & Microdrama Production System — 7-Gate Workflow, 32-Point Verifier & Google Flow Policy Guard, Stdlib MCP Server v2, Multi-Model & NLE Exporter, and Live Studio v4.1."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"

@@ -1,4 +1,4 @@
-"""Hardened Live Local Production Studio HTTP server for Microdrama v4.0.
+"""Hardened Live Local Production Studio HTTP server for Microdrama v4.1.
 
 Security hardening:
 - Localhost-only Origin/Host validation on state-mutating POST endpoints
@@ -13,6 +13,7 @@ import urllib.parse
 from typing import Any, Callable
 
 from .exporters import EXPORT_TARGETS, build_export_bundle
+from .policy_guard import audit_project_flow_policy
 
 _LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1", "[::1]"}
 
@@ -79,6 +80,10 @@ def make_studio_handler(
                 return self._send_json(status_fn(folder, False))
             if parsed.path == "/api/check":
                 return self._send_json(verifier_module.run_checks(folder, strict=False))
+            if parsed.path == "/api/policy-check":
+                qs = urllib.parse.parse_qs(parsed.query)
+                target = (qs.get("target") or [None])[0]
+                return self._send_json(audit_project_flow_policy(folder, target_model=target))
             if parsed.path == "/api/state":
                 return self._send_json(self._read_state())
             if parsed.path == "/api/export":

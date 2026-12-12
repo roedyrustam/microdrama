@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Zero-dependency Model Context Protocol (MCP) stdio JSON-RPC 2.0 server for Microdrama v4.0.
+"""Zero-dependency Model Context Protocol (MCP) stdio JSON-RPC 2.0 server for Microdrama v4.1.
 
 Exposes:
-- 14 Native Tools (CLI, 30-point verifier, multi-model & NLE/SRT/VTT/EDL exporters,
-  combinatorial topic generator, 24-symptom dissector, analyze/branch/promote, doctor)
+- 15 Native Tools (CLI, 32-point verifier, Google Flow policy guard, multi-model & NLE/SRT/VTT/EDL exporters,
+  combinatorial topic generator, 26-symptom dissector, analyze/branch/promote, doctor)
 - MCP Resources (microdrama://references/<name>, microdrama://templates/<name>)
 - MCP Prompts (7-Gate interactive workflow prompts)
 
@@ -32,6 +32,7 @@ from microdrama_pkg import (  # noqa: E402
     resolve_references_dir,
     resolve_template_dir,
 )
+from microdrama_pkg.policy_guard import audit_project_flow_policy  # noqa: E402
 
 SERVER_NAME = "microdrama-mcp"
 SERVER_VERSION = PLUGIN_VERSION
@@ -94,7 +95,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
     },
     {
         "name": "microdrama_check",
-        "description": "Run the 30-point static & semantic verifier on a Microdrama project.",
+        "description": "Run the 32-point static, semantic & Google Flow policy verifier on a Microdrama project.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -105,8 +106,22 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "microdrama_policy_check",
+        "description": "Audit a Microdrama project against Google Flow Prominent-People & Historical Content policies (no real public figure names/likeness cues, even in Avoid:).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "folder": {"type": "string"},
+                "target": {"type": "string", "enum": list(microdrama_cli.EXPORT_TARGETS)},
+                "historical": {"type": "boolean", "default": False},
+                "strict": {"type": "boolean", "default": False},
+            },
+            "required": ["folder"],
+        },
+    },
+    {
         "name": "microdrama_export",
-        "description": "Export model-adaptive production JSON bundle (generic, kling, seedance, veo31, sora2, runway, comfyui).",
+        "description": "Export model-adaptive production JSON bundle (generic, flow, kling, seedance, veo31, sora2, runway, comfyui).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -134,7 +149,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
     },
     {
         "name": "microdrama_board",
-        "description": "Build the standalone HTML Production Studio (board.html v4.0).",
+        "description": "Build the standalone HTML Production Studio (board.html v4.1).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -161,7 +176,7 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
     },
     {
         "name": "microdrama_diagnose",
-        "description": "Query the 24-symptom post-generation defect matrix for root cause and surgical prompt fix.",
+        "description": "Query the 26-symptom post-generation defect matrix (including Google Flow prominent-people rejections) for root cause and surgical prompt fix.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -332,7 +347,7 @@ def get_prompt(name: str, arguments: dict[str, Any] | None = None) -> dict[str, 
         ),
         "gate-3-cast-set": (
             "Gate 3 Cast, Set & Prop Bible (Approval 2)",
-            f"Read `microdrama://references/cast.md`. Lock `{folder}/cast.md` (6-trait long form + WARDROBE + optional VOICE + short form, Ordinary Faces Rule) and `{folder}/set.md`. STOP for Approval 2.",
+            f"Read `microdrama://references/cast.md` and `microdrama://references/google-flow-policy.md`. Lock `{folder}/cast.md` (6-trait long form + WARDROBE + optional VOICE + short form, Ordinary Faces Rule, and original fictional non-famous characters for historical stories) and `{folder}/set.md`. STOP for Approval 2.",
         ),
         "gate-4-naskah": (
             "Gate 4 Script & Shot List (Approval 3)",
@@ -340,15 +355,15 @@ def get_prompt(name: str, arguments: dict[str, Any] | None = None) -> dict[str, 
         ),
         "gate-5-prompt-aset": (
             "Gate 5 Asset Prompts",
-            f"Read `microdrama://references/prompt-aset.md`. Write `{folder}/{ep}/prompt-aset.md` for NEW assets only (reuse prior episode assets via `Pakai ulang`). Character sheets must be 3-panel with printed name label; set plates 24mm with `absolutely no people`.",
+            f"Read `microdrama://references/prompt-aset.md` and `microdrama://references/google-flow-policy.md`. Write `{folder}/{ep}/prompt-aset.md` for NEW assets only (reuse prior episode assets via `Pakai ulang`). Character sheets must be 3-panel with printed name label and ZERO real prominent figure names/likenesses (even in Avoid:); set plates 24mm with `absolutely no people`.",
         ),
         "gate-6-prompt-video": (
             "Gate 6 11-Block Video Prompts",
-            f"Read `microdrama://references/prompt-video.md` and `microdrama://references/model-profiles.md`. Write `{folder}/{ep}/prompt-video.md` with 11 ordered blocks (+ optional CONTINUITY, Dual-Location Triad when >1 location plate). Then run `microdrama_sync` on `{folder}`.",
+            f"Read `microdrama://references/prompt-video.md`, `microdrama://references/model-profiles.md`, and `microdrama://references/google-flow-policy.md`. Write `{folder}/{ep}/prompt-video.md` with 11 ordered blocks (+ optional CONTINUITY, Dual-Location Triad when >1 location plate, and non-likeness framing for historical content). Then run `microdrama_sync` on `{folder}`.",
         ),
         "gate-7-verify-repair": (
             "Gate 7 Verification, Studio & Repair",
-            f"Run `microdrama_check` (strict=true) on `{folder}` until 30 checks pass. Build `board.html` via `microdrama_board` and export model JSON (`microdrama_export`) or SRT/VTT/EDL (`microdrama_export_srt`). For clip defects, run `microdrama_diagnose` and `microdrama_dissect_analyze`.",
+            f"Run `microdrama_check` (strict=true) and `microdrama_policy_check` on `{folder}` until 32 checks pass. Build `board.html` via `microdrama_board` and export model JSON (`microdrama_export`, including `--target flow`) or SRT/VTT/EDL (`microdrama_export_srt`). For clip defects, run `microdrama_diagnose` and `microdrama_dissect_analyze`.",
         ),
     }
     if name not in templates:
@@ -406,6 +421,17 @@ def dispatch_tool(name: str, arguments: dict[str, Any] | None = None) -> dict[st
     if name == "microdrama_check":
         folder = pathlib.Path(args["folder"])
         return check_prompts.run_checks(folder, strict=bool(args.get("strict", False)))
+
+    if name == "microdrama_policy_check":
+        folder = pathlib.Path(args["folder"])
+        report = audit_project_flow_policy(
+            folder,
+            target_model=args.get("target"),
+            force_historical=bool(args.get("historical", False)),
+        )
+        if bool(args.get("strict", False)) and report["warnings"] and report["status"] == "ok":
+            report["status"] = "error"
+        return report
 
     if name == "microdrama_export":
         folder = pathlib.Path(args["folder"])

@@ -52,6 +52,16 @@ Wajah dikunci oleh **gambar sheet 3 panel**, bukan oleh tanda di wajah. Bedakan 
 
 Tanpa label `Tanda wajah karena cerita:` di `cast.md`, `check_prompts.py` akan menolak tanda wajah apa pun di blok tokoh.
 
+### Aturan Konten Sejarah & Kebijakan Tokoh Berpengaruh (Google Flow Safe)
+
+Jika cerita berlatar sejarah (*historical drama*, era kolonial, kemerdekaan, kerajaan, perang), **jangan pernah** memasukkan nama tokoh sejarah/politik/agama nyata atau deskripsi kemiripan wajah (`looks like ...`, `in the likeness of ...`, `proklamator`, `founding father`) ke `cast.md` maupun `Avoid:`. Google Flow (*Imagen 4 / Veo 3.1*) akan menolak seluruh generasi karena kebijakan tokoh berpengaruh (*Prominent People Policy*).
+
+Gunakan pola **Saksi Fiksi Era Sejarah** (lihat `references/google-flow-policy.md` dan `assets/contoh/kawat-1945/`):
+1. Ciptakan tokoh fiktif biasa yang hidup di era tersebut (operator telegraf, juru tulis, kurir, penjahit).
+2. Tambahkan kalimat pengunci di akhir deskripsi fisik bentuk panjang:
+   `Original fictional period character, ordinary non-famous face, not based on any real historical or public figure.`
+3. Hindari lencana pangkat atau atribut ikonik pemimpin nyata (`no official rank insignia or emblems`).
+
 ### 2. Bentuk Pendek — untuk Blok `CHARACTERS` Prompt Video (Gerbang 6)
 
 Satu baris ringkas: Nama kapital, token gambar, usia, ringkasan wardrobe (tanpa deskripsi fisik wajah yang berisiko bentrok dengan gambar referensi), dan slot `<aksi di scene ini>`.

@@ -1,8 +1,8 @@
 {
   "name": "microdrama",
   "displayName": "Microdrama",
-  "version": "4.0.0",
-  "description": "Precision AI live-action video architecture & prompt engineering system v4.0 — 7 gated workflows, native microdrama-director subagent, modular stdlib engine, 30-point semantic verifier, MCP Server v2 (14 tools + resources + prompts), multi-model JSON & SRT/VTT/EDL NLE exporter, Live Studio v4.0 (board.html + hardened serve), combinatorial topic generator, and ffmpeg/Whisper post-gen clip dissection.",
+  "version": "4.1.0",
+  "description": "Precision AI live-action video architecture & prompt engineering system v4.1 — 7 gated workflows, native microdrama-director subagent, modular stdlib engine, 32-point semantic & Google Flow Prominent-People/Historical policy verifier, MCP Server v2 (15 tools + resources + prompts), multi-model JSON (including --target flow) & SRT/VTT/EDL NLE exporter, Live Studio v4.1 (board.html + hardened serve), combinatorial topic generator (with sejarah-fiksi), and ffmpeg/Whisper post-gen clip dissection.",
   "author": {
     "name": "Roedy Rustam",
     "url": "https://github.com/roedyrustam"

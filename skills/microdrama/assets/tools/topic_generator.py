@@ -135,6 +135,40 @@ GENRE_CATALOG: dict[str, list[dict[str, Any]]] = {
             "rubric": {"hook": 5, "spesifik": 5, "detail_meleset": 5, "dialog": 5, "diam": 5, "tanam_bayar": 5, "akhir": 4},
         },
     ],
+    "sejarah-fiksi": [
+        {
+            "id": "sj-01",
+            "title": "Kawat Terakhir dari Jalan Pegangsaan",
+            "logline": "Di ruang telegraf Jakarta tahun 1945, seorang operator muda fiktif menemukan pesan sandi yang sengaja ditahan atasannya sebelum siaran pagi mengudara.",
+            "hook_audio": "Ketukan cepat kunci Morse kuningan berhenti mendadak, disusul suara stempel lilin ditekan ke amplop.",
+            "hook_visual": "Pita kertas telegraf tergulung jatuh ke lantai papan jati, berhenti tepat di depan sepatu bot kulit usang.",
+            "premise_lines": [
+                "Premis: Sutrisno (24) adalah operator telegraf malam fiktif di kantor pos tua era 1945 (tokoh saksi sejarah biasa, tanpa tokoh nyata).",
+                "Pemicu: Kepala pos senior menyegel salinan kawat terakhir dengan lilin merah dan melarang pengiriman hingga jam pergantian jaga.",
+                "Krisis: Sutrisno hanya punya waktu sebelum lonceng pukul enam untuk meneruskan kawat lewat saluran cadangan tanpa meninggalkan sidik lilin.",
+            ],
+            "char_protagonist": "Sutrisno, 24 tahun, tokoh fiktif biasa era 1945, kemeja katun krem berlengan digulung, celana bahan abu tua, wajah tenang tidak mencolok.",
+            "char_antagonist": "Marwoto, 51 tahun, tokoh fiktif biasa, jas tutup katun cokelat tua berkancing tulang, kacamata baca bulat tipis, selalu memegang stempel kuningan.",
+            "sets": ["Ruang telegraf kayu jati era 1945 dengan jendela kisi berdebu dan lampu meja kuningan"],
+            "rubric": {"hook": 5, "spesifik": 5, "detail_meleset": 5, "dialog": 4, "diam": 5, "tanam_bayar": 5, "akhir": 5},
+        },
+        {
+            "id": "sj-02",
+            "title": "Lentera di Dermaga Sunda Kelapa",
+            "logline": "Seorang juru catat gudang rempah abad ke-19 menyadari daftar muatan kapal malam berbeda satu peti bersegel besi dari manifes resmi pelabuhan.",
+            "hook_audio": "Derit tali rami kapal layar beradu dengan kayu dermaga, disusul bunyi gembok kuningan jatuh ke air.",
+            "hook_visual": "Cahaya lentera minyak menyorot cap kayu yang sengaja dikikis dari sisi peti rempah di gudang batu.",
+            "premise_lines": [
+                "Premis: Darmo (29) bekerja sebagai juru tulis fiktif di gudang pelabuhan abad ke-19 (sudut pandang rakyat biasa, bebas figur berpengaruh nyata).",
+                "Pemicu: Satu peti kayu tanpa ukiran pelabuhan diturunkan terakhir saat kabut laut menutup pandangan penjaga gerbang.",
+                "Krisis: Ia harus menukar segel manifes sebelum kapal layar mengangkat jangkar bersama pasang subuh.",
+            ],
+            "char_protagonist": "Darmo, 29 tahun, tokoh fiktif biasa era kolonial, baju lurik katun pudar, celana komprang hitam, buku catatan kulit berdebu.",
+            "char_antagonist": "Hendrik, 44 tahun, tokoh fiktif biasa, mantel linen putih berkerah tinggi lusuh, topi pet kain tua, membawa lentera badai tembaga.",
+            "sets": ["Gudang batu pelabuhan tua dengan pintu kayu besar dan tumpukan karung goni"],
+            "rubric": {"hook": 5, "spesifik": 5, "detail_meleset": 5, "dialog": 4, "diam": 5, "tanam_bayar": 5, "akhir": 4},
+        },
+    ],
 }
 
 _COMBO_POOLS: dict[str, dict[str, list[str]]] = {
@@ -256,7 +290,66 @@ def _synthesize_combinatorial_topic(
     lang: str,
     episodes: int,
 ) -> dict[str, Any]:
-    pool = _COMBO_POOLS["en" if lang == "en" else "id"]
+    if genre == "sejarah-fiksi":
+        hist_pools = {
+            "id": {
+                "archetypes": [
+                    "operator telegraf kantor pos tua tahun 1945 (tokoh fiktif biasa)",
+                    "juru cetak surat kabar bawah tanah era 1940-an (tokoh fiktif biasa)",
+                    "penjaga arsip stasiun kereta api era kolonial (tokoh fiktif biasa)",
+                ],
+                "anomalies": [
+                    "gulungan pita sandi bertanggal esok hari yang sudah dicap lilin merah",
+                    "klise foto kaca tua tanpa wajah yang sengaja diretakkan di pojok laci",
+                    "kunci kuningan ruang arsip dengan label kertas polos tanpa tulisan",
+                ],
+                "settings": [
+                    "ruang telegraf kayu jati era 1945 dengan lampu meja kap hijau redup",
+                    "ruang cetak huruf timah sempit dengan jendela kisi berdebu",
+                    "ruang arsip stasiun tua berubin terakota dan lemari besi berkarat",
+                ],
+                "clocks": [
+                    "kereta pos malam berangkat dalam dua menit",
+                    "pergantian jaga gerbang tiba sebelum pukul enam pagi",
+                    "mesin cetak harus dibongkar sebelum inspeksi fajar",
+                ],
+                "twists": [
+                    "cap lilin pada dokumen rahasia itu ternyata berasal dari cincin milik pengawasnya sendiri",
+                    "salinan kawat yang dianggap hilang justru terselip di balik papan pengumuman kosong",
+                    "suara langkah di luar jendela membuktikan saksi lain sudah menunggu sejak awal shift",
+                ],
+            },
+            "en": {
+                "archetypes": [
+                    "a fictional 1945 telegraph operator (ordinary non-famous witness)",
+                    "a fictional 19th-century harbour manifest clerk (ordinary non-famous witness)",
+                    "a fictional wartime railway archive keeper (ordinary non-famous witness)",
+                ],
+                "anomalies": [
+                    "an unmailed wax-sealed dispatch stamped one day ahead",
+                    "a cracked glass negative showing only an empty wooden podium and floor shadow",
+                    "a brass archive key wrapped in blank cotton twine",
+                ],
+                "settings": [
+                    "a teakwood 1945 telegraph room lit by a single brass desk lamp",
+                    "a stone harbour warehouse with heavy timber doors and dusty shutters",
+                    "a narrow colonial railway archive with terracotta tiles and iron cabinets",
+                ],
+                "clocks": [
+                    "the night dispatch train departs in ninety seconds",
+                    "the dawn guard shift reaches the corridor before six",
+                    "the harbour tide turns before the manifest ledger is locked",
+                ],
+                "twists": [
+                    "the wax seal impression matches the brass signet inside the senior clerk's own pocket",
+                    "the missing telegraph tape is hidden inside the clock pendulum case",
+                    "the footsteps beyond the frosted glass belong to the courier sent hours earlier",
+                ],
+            },
+        }
+        pool = hist_pools["en" if lang == "en" else "id"]
+    else:
+        pool = _COMBO_POOLS["en" if lang == "en" else "id"]
     arch = rng.choice(pool["archetypes"])
     anom = rng.choice(pool["anomalies"])
     setting = rng.choice(pool["settings"])

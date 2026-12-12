@@ -1,5 +1,26 @@
 # Changelog
 
+## 4.1.0 — 2026-12-12 (Google Flow Prominent-People & Historical Content Policy-Safe Engine)
+
+**Penambahan engine kepatuhan kebijakan Google Flow (*Prominent People Policy* & konten sejarah) di seluruh pipeline: modul `policy_guard.py`, upgrade Verifier menjadi 32-poin, subperintah `policy-check`, adaptor ekspor `--target flow` dengan rencana pemecahan klip 4–8 detik, benchmark sejarah `kawat-1945`, genre `sejarah-fiksi`, gejala #25–#26, tool MCP #15, dan Studio UI v4.1.**
+
+- **`assets/tools/microdrama_pkg/policy_guard.py` (Baru)**:
+  - Deteksi otomatis konteks sejarah (`historical_mode: "auto"` dari `brief.md`/`konsep.md` atau override `.microdramarc.json`) serta kustomisasi `blocked_figures` & `allowed_names`.
+  - Pemblokiran nama tokoh berpengaruh/sejarah nyata (Indonesia & global) di seluruh teks termasuk daftar `Avoid:`, frasa kemiripan wajah (`looks like`, `founding father`, `proklamator`, dll.) dengan *safe-negation masking*, serta kombinasi ikonografi pemimpin nyata (*iconic proxy*).
+  - Peringatan keselamatan konten sejarah: gelar kekuasaan historis tanpa jangkar tokoh fiktif, pemicu kekerasan perang/simbol kebencian, risiko subjek anak `<18` tahun fotorealistik, dan perencanaan klip Google Flow Veo 3.1 per 4–8 detik (`plan_flow_clips`).
+- **Verifier 30 → 32 Poin (`assets/tools/check_prompts.py`)**:
+  - **Cek #31**: Audit kebijakan tokoh berpengaruh Google Flow pada `cast.md`, `epNN/prompt-aset.md`, dan `epNN/prompt-video.md`.
+  - **Cek #32**: Keselamatan konten sejarah & batas klip 8 detik saat `target_model == "flow"`.
+- **Adaptor Ekspor `--target flow` & CLI `policy-check`**:
+  - `microdrama_cli.py policy-check <folder> [--target flow|veo31|generic] [--historical] [--json] [--strict]`.
+  - `microdrama_cli.py export <folder> --target flow` menghasilkan `flow_clip_plan` (4–8s *Ingredients-to-Video* & *Scene Extend*), `policy_audit`, dan ringkasan `google_flow_policy` di `microdrama.export.v2`.
+- **Live Studio v4.1, MCP Server (15 Tools), Dissector (26 Gejala), & Topic Generator**:
+  - `board.html` v4.1 menampilkan lencana **Flow Policy Safety** dan badge **Mode Sejarah Aman**, dropdown adaptor `FLOW`, serta endpoint `GET /api/policy-check`.
+  - `microdrama_mcp.py` menambah tool ke-15 `microdrama_policy_check`; `dissect_video.py` menambah Gejala #25 & #26; `topic_generator.py` menambah genre `sejarah-fiksi`.
+- **Benchmark Sejarah & Manual Baru**:
+  - `assets/contoh/kawat-1945/` (drama sejarah era 1945 berdurasi 24 detik = 3 × 8s klip Google Flow, lolos penuh 32 cek `--strict` & `policy-check`).
+  - `references/google-flow-policy.md` serta pembaruan `references/model-profiles.md`, `cast.md`, `prompt-aset.md`, `prompt-video.md`, `verifikasi.md`, `SKILL.md`, dan seluruh rules.
+
 ## 4.0.0 — 2026-12-12 (Modular Engine, 30-Point Verifier, Live Studio v4.0, NLE Export & MCP Server v2)
 
 **Transformasi penuh seluruh 4 fase: modularisasi paket `microdrama_pkg`, perbaikan bug kritis `.microdramarc.json`/`pyproject.toml`/`sync --dry-run`, Verifier 30-Poin, Live Studio v4.0 interaktif & ter-hardening, ekspor SRT/WebVTT/EDL + profil `VOICE:`, Dissector v2 (freeze-frame & Whisper), MCP Server v2 (14 tools + resources + prompts), Topic Generator kombinatorial (ID/EN), test suite & GitHub Actions CI.**

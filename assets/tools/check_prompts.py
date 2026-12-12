@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Verifikator 30-poin proyek Microdrama v4.0 sebelum diserahkan ke user (Gerbang 7).
+"""Verifikator 32-poin proyek Microdrama v4.1 sebelum diserahkan ke user (Gerbang 7).
 
 Pakai:
   python assets/tools/check_prompts.py <folder_proyek> [--json] [--strict]
 Contoh:
   python assets/tools/check_prompts.py assets/contoh/alamat-yang-sama --strict
 
-Cek otomatis mencakup (30 poin):
+Cek otomatis mencakup (32 poin):
  1-2. Salinan identik blok cast.md (panjang + pendek) & set.md (lokasi + properti)
  3-4. Kelengkapan & urutan 11 blok prompt video + posisi CONTINUITY
    5. Triad Lokasi Ganda (Peta Referensi + Tag Lokasi per SHOT + CONTINUITY)
@@ -31,6 +31,8 @@ Cek otomatis mencakup (30 poin):
   28. Heuristik sumbu 180 derajat / screen direction pada shot dialog berurutan
   29. Validasi rantai keyframe [frame_<slug>] & format berkas lampiran keyframe
   30. Konsistensi profil VOICE: lintas tokoh di cast.md (saat workflow hybrid voice aktif)
+  31. Google Flow Prominent-People Policy: blokir nama tokoh berpengaruh/sejarah nyata & frasa likeness (termasuk di Avoid:)
+  32. Keselamatan konten sejarah & operasional Google Flow (gelar tanpa jangkar fiktif, kekerasan grafis, minor, klip >8s)
 """
 from __future__ import annotations
 
@@ -62,7 +64,12 @@ from microdrama_pkg.parser import (  # noqa: E402
     iter_episode_dirs,
     load_project_config,
     norm_cam,
+    parse_brief,
     rata,
+)
+from microdrama_pkg.policy_guard import (  # noqa: E402
+    audit_text_for_flow_policy,
+    is_historical_project,
 )
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -443,6 +450,38 @@ def cek_crowd_and_continuity(res: AuditResult, tempat: str, isi: dict[str, str],
             res.warn(tempat, f"frasa pengunci objek '{pat}' diulang {occurrences}x (>2x berisiko diubah model)")
 
 
+def cek_flow_policy_text(
+    res: AuditResult,
+    tempat: str,
+    teks: str,
+    *,
+    context: str,
+    historical_mode: bool,
+    cfg: dict[str, Any] | None = None,
+) -> None:
+    """Checks #31 & #32: Google Flow Prominent-People & Historical Content Policy enforcement."""
+    cfg = cfg or {}
+    if not bool(cfg.get("google_flow_policy", True)):
+        return
+    target_model = str(cfg.get("target_model", "generic")).lower()
+    flow_target = target_model in {"flow", "veo31"}
+    custom_blocked = list(cfg.get("blocked_figures") or [])
+    custom_allowed = list(cfg.get("allowed_names") or [])
+
+    audit = audit_text_for_flow_policy(
+        teks,
+        context=context,
+        historical_mode=historical_mode,
+        flow_target=flow_target,
+        custom_blocked=custom_blocked,
+        custom_allowed=custom_allowed,
+    )
+    for v in audit["violations"]:
+        res.err(tempat, f"{v['reason']} Perbaikan: {v['fix']}")
+    for w in audit["warnings"]:
+        res.warn(tempat, f"{w['reason']} Saran: {w['fix']}")
+
+
 def cek_prompt_video(
     res: AuditResult,
     f: pathlib.Path,
@@ -450,6 +489,7 @@ def cek_prompt_video(
     sets: dict[str, dict[str, Any]],
     cfg: dict[str, Any] | None = None,
     used_tokens: set[str] | None = None,
+    historical_mode: bool = False,
 ) -> tuple[int, list[tuple[int, int]]]:
     cfg = cfg or {}
     shot_mode = str(cfg.get("shot_mode", "multi")).lower()
@@ -485,6 +525,16 @@ def cek_prompt_video(
                 f"panjang prompt {len(blk.strip())} karakter melampaui anggaran model '{target_model}' ({char_budget} karakter)",
             )
 
+        # 31-32. Google Flow Prominent-People & Historical Policy check
+        cek_flow_policy_text(
+            res,
+            tempat,
+            blk,
+            context="video",
+            historical_mode=historical_mode,
+            cfg=cfg,
+        )
+
         for kata in TERLARANG:
             if re.search(
                 r"(?<!\w)" + re.escape(kata.lower()) + r"(?!\w)" if kata.isalnum() else re.escape(kata.lower()),
@@ -501,6 +551,11 @@ def cek_prompt_video(
 
         m = re.search(r"(\d+) detik", judul)
         dur, shots = cek_durasi(res, tempat, blk, int(m.group(1)) if m else None, cfg=cfg)
+        if target_model == "flow" and dur > 8 and bool(cfg.get("google_flow_policy", True)):
+            res.warn(
+                tempat,
+                f"durasi {dur} s melebihi batas 8 detik per klip Google Flow Veo 3.1 — pecah menjadi klip 4-8s atau gunakan 'export --target flow' untuk rencana Scene Extend",
+            )
         total += dur
         scene_durs.append((scene_idx, dur))
 
@@ -586,6 +641,8 @@ def cek_prompt_aset(
     cast: dict[str, dict[str, Any]],
     sets: dict[str, dict[str, Any]],
     seen_assets: dict[str, str],
+    cfg: dict[str, Any] | None = None,
+    historical_mode: bool = False,
 ) -> None:
     teks_penuh = f.read_text(encoding="utf-8")
     ep_name = f.parent.name
@@ -628,6 +685,14 @@ def cek_prompt_aset(
             urut = [blk.find(p) for p in ("LEFT PANEL: tight close-up", "MIDDLE PANEL", "RIGHT PANEL")]
             if -1 in urut or urut != sorted(urut):
                 res.err(tempat, "panel harus berurutan: close-up kiri, depan tengah, belakang kanan")
+            cek_flow_policy_text(
+                res,
+                tempat,
+                kode[0],
+                context="asset_sheet",
+                historical_mode=historical_mode,
+                cfg=cfg,
+            )
         else:
             s = next((s for s in sets.values() if s["token"] == token), None)
             if not s:
@@ -639,6 +704,14 @@ def cek_prompt_aset(
                 res.err(tempat, "blok tidak identik dengan set.md")
             if "absolutely no people" not in blk:
                 res.err(tempat, "plate tidak memuat 'absolutely no people'")
+            cek_flow_policy_text(
+                res,
+                tempat,
+                kode[0],
+                context="asset_plate",
+                historical_mode=historical_mode,
+                cfg=cfg,
+            )
 
 
 def cek_naskah(
@@ -685,7 +758,12 @@ def cek_naskah(
     return scenes_parsed
 
 
-def cek_cast_rules(res: AuditResult, cast: dict[str, dict[str, Any]]) -> None:
+def cek_cast_rules(
+    res: AuditResult,
+    cast: dict[str, dict[str, Any]],
+    cfg: dict[str, Any] | None = None,
+    historical_mode: bool = False,
+) -> None:
     voices_defined = [c["nama"] for c in cast.values() if c.get("voice")]
     voices_missing = [c["nama"] for c in cast.values() if not c.get("voice")]
     for c in cast.values():
@@ -695,6 +773,14 @@ def cek_cast_rules(res: AuditResult, cast: dict[str, dict[str, Any]]) -> None:
                 "cast.md",
                 f"{c['nama']} memuat tanda wajah '{m.group(0)}' tanpa pengecualian 'Tanda wajah karena cerita:'",
             )
+        cek_flow_policy_text(
+            res,
+            f"cast.md [{c['nama']}]",
+            f"{c['nama']}\n{c['panjang']}\n{c['pendek']}",
+            context="cast",
+            historical_mode=historical_mode,
+            cfg=cfg,
+        )
     # 30. Optional VOICE: bible consistency check (when at least one character uses VOICE)
     if voices_defined and voices_missing:
         res.warn(
@@ -717,13 +803,18 @@ def run_checks(folder: pathlib.Path, strict: bool = False) -> dict[str, Any]:
         }
 
     cfg = load_project_config(folder)
+    brief_data = parse_brief(folder)
+    konsep_p = folder / "konsep.md"
+    konsep_text = konsep_p.read_text(encoding="utf-8") if konsep_p.exists() else ""
+    historical_mode = is_historical_project(brief_data, cfg, konsep_text)
+
     m = re.search(r"\| Durasi \|\s*(\d+)\s*(?:detik|s\b)?", brief_path.read_text(encoding="utf-8"), re.I)
     durasi_ep = int(m.group(1)) if m else None
     cek_konsep(res, folder)
     cast, sets = baca_cast(folder), baca_set(folder)
     res.counts["cast"] = len(cast)
     res.counts["sets"] = len(sets)
-    cek_cast_rules(res, cast)
+    cek_cast_rules(res, cast, cfg=cfg, historical_mode=historical_mode)
 
     for t, c in cast.items():
         cek_nama_berkas(res, "cast.md", t, c["berkas"])
@@ -739,10 +830,10 @@ def run_checks(folder: pathlib.Path, strict: bool = False) -> dict[str, Any]:
         if (ep / "naskah.md").exists():
             naskah_scenes = cek_naskah(res, ep / "naskah.md", durasi_ep, cfg=cfg)
         if (ep / "prompt-aset.md").exists():
-            cek_prompt_aset(res, ep / "prompt-aset.md", cast, sets, seen_assets)
+            cek_prompt_aset(res, ep / "prompt-aset.md", cast, sets, seen_assets, cfg=cfg, historical_mode=historical_mode)
         if (ep / "prompt-video.md").exists():
             total, pv_scenes = cek_prompt_video(
-                res, ep / "prompt-video.md", cast, sets, cfg=cfg, used_tokens=used_tokens
+                res, ep / "prompt-video.md", cast, sets, cfg=cfg, used_tokens=used_tokens, historical_mode=historical_mode
             )
             if durasi_ep and total != durasi_ep:
                 res.err(f"{ep.name}/prompt-video.md", f"total {total} s, brief {durasi_ep} s")
@@ -767,10 +858,13 @@ def run_checks(folder: pathlib.Path, strict: bool = False) -> dict[str, Any]:
         res.errors.extend([f"[STRICT] {w}" for w in res.warnings])
         res.warnings = []
 
+    google_flow_safe = not any("Google Flow Policy" in e for e in res.errors)
     return {
         "status": "ok" if not res.errors else "error",
         "folder": str(folder),
         "config": cfg,
+        "historical_mode": historical_mode,
+        "google_flow_safe": google_flow_safe,
         "summary": res.counts,
         "errors": res.errors,
         "warnings": res.warnings,
@@ -779,7 +873,7 @@ def run_checks(folder: pathlib.Path, strict: bool = False) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Verifikator 30-poin proyek Microdrama v4.0 (Gerbang 7)."
+        description="Verifikator 32-poin proyek Microdrama v4.1 (Gerbang 7)."
     )
     parser.add_argument("folder", help="Path folder proyek Microdrama (mis. film/alamat-yang-sama)")
     parser.add_argument("--json", action="store_true", help="Keluarkan laporan dalam format JSON")

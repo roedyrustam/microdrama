@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Microdrama v4.0 Production CLI: init, add-ep, status, sync, board, serve, export, export-srt, check, dissect, doctor, sync-plugin.
+"""Microdrama v4.1 Production CLI: init, add-ep, status, sync, board, serve, export, export-srt, check, policy-check, dissect, doctor, sync-plugin.
 
 Zero external dependencies (Python 3.10+ stdlib only).
 Modularized via assets/tools/microdrama_pkg/ while preserving full backwards-compatible API.
@@ -49,6 +49,7 @@ from microdrama_pkg.plugin_sync import (  # noqa: E402
     sync_plugin_bundles,
     sync_tree as _sync_tree,
 )
+from microdrama_pkg.policy_guard import audit_project_flow_policy  # noqa: E402
 from microdrama_pkg.studio_html import build_board_html  # noqa: E402
 from microdrama_pkg.studio_server import make_studio_handler  # noqa: E402
 from microdrama_pkg.sync_engine import sync_project  # noqa: E402
@@ -349,11 +350,11 @@ def inspect_project_status(folder: pathlib.Path, strict: bool = False) -> dict[s
     earlier_incomplete = any(g["status"] != "PASS" for g in gates)
     if report["status"] == "ok":
         warn_count = len(report["warnings"])
-        gates.append({"gate": 7, "name": "Verifikasi 30-Poin & Studio", "status": "PASS", "detail": f"30-poin lolos (0 error, {warn_count} warning)"})
+        gates.append({"gate": 7, "name": "Verifikasi 32-Poin & Studio", "status": "PASS", "detail": f"32-poin lolos (0 error, {warn_count} warning)"})
     elif earlier_incomplete:
-        gates.append({"gate": 7, "name": "Verifikasi 30-Poin & Studio", "status": "PENDING", "detail": f"Menunggu gerbang 1-6 selesai ({len(report['errors'])} temuan awal verifier)"})
+        gates.append({"gate": 7, "name": "Verifikasi 32-Poin & Studio", "status": "PENDING", "detail": f"Menunggu gerbang 1-6 selesai ({len(report['errors'])} temuan awal verifier)"})
     else:
-        gates.append({"gate": 7, "name": "Verifikasi 30-Poin & Studio", "status": "ERROR", "detail": f"{len(report['errors'])} error, {len(report['warnings'])} warning"})
+        gates.append({"gate": 7, "name": "Verifikasi 32-Poin & Studio", "status": "ERROR", "detail": f"{len(report['errors'])} error, {len(report['warnings'])} warning"})
 
     ready = all(g["status"] == "PASS" for g in gates) and report["status"] == "ok"
     next_gate = next((g for g in gates if g["status"] != "PASS"), None)
@@ -362,6 +363,8 @@ def inspect_project_status(folder: pathlib.Path, strict: bool = False) -> dict[s
         "title": brief.get("Title", folder.name),
         "folder": str(folder.resolve()),
         "episodes": [d.name for d in ep_dirs],
+        "historical_mode": bool(report.get("historical_mode", False)),
+        "google_flow_safe": bool(report.get("google_flow_safe", True)),
         "gates": gates,
         "ready": ready,
         "next_gate": next_gate,
@@ -462,6 +465,49 @@ def cmd_check(args: argparse.Namespace) -> int:
     if args.strict:
         check_args.append("--strict")
     return verifier.main(check_args)
+
+
+def cmd_policy_check(args: argparse.Namespace) -> int:
+    folder = pathlib.Path(args.folder)
+    if not folder.exists() or not folder.is_dir():
+        msg = f"Folder proyek tidak ditemukan: {folder}"
+        if getattr(args, "json", False):
+            print(json.dumps({"status": "error", "errors": [msg]}, indent=2, ensure_ascii=False))
+        else:
+            print(msg, file=sys.stderr)
+        return 2
+
+    report = audit_project_flow_policy(
+        folder,
+        target_model=getattr(args, "target", None),
+        force_historical=bool(getattr(args, "historical", False)),
+    )
+    strict = bool(getattr(args, "strict", False))
+    passed = report["flow_safe"] and (not strict or report["warning_count"] == 0)
+    if strict and report["warnings"] and report["status"] == "ok":
+        report["status"] = "error"
+
+    if getattr(args, "json", False):
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0 if passed else 1
+
+    mode_str = "AKTIF (Mode Sejarah Aman)" if report["historical_mode"] else "Standar"
+    print(f"Google Flow Policy Guard — {folder.name} (Target: {report['target_model']}, Sejarah: {mode_str})")
+    print("-" * 72)
+    if report["findings"]:
+        print(f"Pelanggaran ({report['violation_count']}):")
+        for f in report["findings"]:
+            print(f"  - [{f['location']}] {f['reason']}")
+            print(f"    Perbaikan: {f['fix']}")
+    if report["warnings"]:
+        print(f"Peringatan ({report['warning_count']}):")
+        for w in report["warnings"]:
+            print(f"  ! [{w['location']}] {w['reason']}")
+            print(f"    Saran    : {w['fix']}")
+    if passed:
+        print("Status Kebijakan Google Flow: AMAN (tidak ditemukan nama/kemiripan tokoh berpengaruh).")
+        return 0
+    return 1
 
 
 def cmd_sync_plugin(args: argparse.Namespace) -> int:
@@ -577,7 +623,7 @@ def cmd_serve(args: argparse.Namespace) -> int:
     host = getattr(args, "host", "127.0.0.1") or "127.0.0.1"
     port = int(getattr(args, "port", 8765))
     server = http.server.ThreadingHTTPServer((host, port), handler_cls)
-    print(f"Microdrama Live Studio v4.0 berjalan di http://{host}:{port}/ (Tekan Ctrl+C untuk berhenti)")
+    print(f"Microdrama Live Studio v4.1 berjalan di http://{host}:{port}/ (Tekan Ctrl+C untuk berhenti)")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -614,11 +660,11 @@ def main(argv: list[str] | None = None) -> int:
     p_sync.add_argument("--dry-run", action="store_true", help="Pratinjau perubahan in-memory tanpa menulis berkas")
     p_sync.add_argument("--diff", action="store_true", help="Tampilkan unified diff perubahan")
 
-    p_board = sub.add_parser("board", help="Generate Studio Produksi HTML interaktif (board.html v4.0)")
+    p_board = sub.add_parser("board", help="Generate Studio Produksi HTML interaktif (board.html v4.1)")
     p_board.add_argument("folder")
     p_board.add_argument("--out", default=None)
 
-    p_serve = sub.add_parser("serve", help="Jalankan Live Local Studio v4.0 (board.html + media + API lokal)")
+    p_serve = sub.add_parser("serve", help="Jalankan Live Local Studio v4.1 (board.html + media + API lokal)")
     p_serve.add_argument("folder")
     p_serve.add_argument("--host", default="127.0.0.1")
     p_serve.add_argument("--port", type=int, default=8765)
@@ -636,10 +682,17 @@ def main(argv: list[str] | None = None) -> int:
     p_srt.add_argument("--ep", default=None, help="Filter satu episode (mis. ep01)")
     p_srt.add_argument("--out", default=None, help="Folder keluaran")
 
-    p_chk = sub.add_parser("check", help="Jalankan verifikator 30-poin")
+    p_chk = sub.add_parser("check", help="Jalankan verifikator 32-poin")
     p_chk.add_argument("folder")
     p_chk.add_argument("--json", action="store_true")
     p_chk.add_argument("--strict", action="store_true")
+
+    p_pol = sub.add_parser("policy-check", help="Audit khusus kebijakan tokoh berpengaruh & konten sejarah Google Flow")
+    p_pol.add_argument("folder")
+    p_pol.add_argument("--target", choices=EXPORT_TARGETS, default=None, help="Target model (mis. flow, veo31, generic)")
+    p_pol.add_argument("--historical", action="store_true", help="Paksa mode konten sejarah aktif")
+    p_pol.add_argument("--json", action="store_true")
+    p_pol.add_argument("--strict", action="store_true")
 
     p_dis = sub.add_parser("dissect", help="Jalankan tool bedah video pasca-generate (diagnose/analyze/branch/promote)")
     p_dis.add_argument("dissect_args", nargs=argparse.REMAINDER)
@@ -680,6 +733,7 @@ def main(argv: list[str] | None = None) -> int:
         "export": cmd_export,
         "export-srt": cmd_export_srt,
         "check": cmd_check,
+        "policy-check": cmd_policy_check,
         "dissect": cmd_dissect,
         "doctor": cmd_doctor,
         "sync-plugin": cmd_sync_plugin,

@@ -1,18 +1,19 @@
 # Verifikasi & Perbaikan Pasca-Generate — Gerbang 7
 
-Hampir semua kegagalan pada video AI adalah kesalahan teks atau logika ruang yang sebenarnya bisa dicegah sebelum satu kredit pun terbakar. Gerbang 7 memadukan **25-Point Static & Semantic Verifier**, **HTML Production Board**, dan **Loop Bedah Klip**.
+Hampir semua kegagalan pada video AI adalah kesalahan teks, logika ruang, atau pelanggaran kebijakan platform yang sebenarnya bisa dicegah sebelum satu kredit pun terbakar. Gerbang 7 memadukan **32-Point Static, Semantic & Policy Verifier**, **HTML Production Board v4.1**, dan **Loop Bedah Klip**.
 
 ---
 
-## Langkah 1 · Jalankan Verifikator Otomatis 25-Poin
+## Langkah 1 · Jalankan Verifikator Otomatis 32-Poin
 
 ```bash
 python assets/tools/check_prompts.py <folder_proyek> --strict
+python assets/tools/microdrama_cli.py policy-check <folder_proyek> --target flow --strict
 ```
 
 Untuk integrasi agen/otomatisasi, tambahkan `--json` untuk keluaran terstruktur. Di Windows, skrip otomatis mengonfigurasi UTF-8 pada stdout.
 
-### Ringkasan 25 Cek yang Dijalankan Mesin:
+### Ringkasan 32 Cek yang Dijalankan Mesin:
 1. **Salinan identik `cast.md`:** bentuk panjang + `WARDROBE` di `prompt-aset.md` dan bentuk pendek di `CHARACTERS` pada `prompt-video.md`.
 2. **Salinan identik `set.md`:** blok lokasi & properti (berpelat dan teks saja) di `prompt-aset.md` dan `LOCATION`.
 3. **Urutan 11 blok tetap** (`VIDEO STYLE & FORMAT` → ... → `SHOT BREAKDOWN`).
@@ -38,6 +39,13 @@ Untuk integrasi agen/otomatisasi, tambahkan `--json` untuk keluaran terstruktur.
 23. **Detektor Kontras Ketiadaan Benda & Over-Repetition (Baru v2.0):** melarang `darker`/`deeper colour` pada ketiadaan objek dan mendeteksi pengulangan berlebihan frasa pengunci benda.
 24. **Validasi Anti-Sinkronisasi Figuran (Baru v2.0):** jika `CRITICAL` menyebut >2 orang total, `MOVEMENT NOTE` wajib memiliki pemecahan gerak figuran (`NEVER react as a block` / `never a synchronised`).
 25. **Validasi Rubrik `konsep.md` & Reuse Aset Lintas Episode (Baru v2.0):** mengecek skor rubrik (≥4 semua, rata-rata ≥4,3) dan memastikan aset episode lama tidak digenerate ulang di episode baru.
+26. **Anggaran Karakter Prompt per Model Target (v4.0):** memvalidasi panjang prompt terhadap batas model di `.microdramarc.json` (`kling`, `flow`, `veo31`, `runway`, dll.).
+27. **Detektor Aset Yatim (v4.0):** mendeteksi aset yang dibuat di `prompt-aset.md` tetapi tidak pernah dipakai di `prompt-video.md`.
+28. **Heuristik Sumbu 180° / Screen Direction (v4.0):** mendeteksi pembalikan arah pandang pada shot dialog berurutan dari pembicara yang sama.
+29. **Validasi Rantai Keyframe `[frame_<slug>]` (v4.0):** memverifikasi bijeksi token keyframe dengan `<slug>_frame.png` di `Lampirkan:`.
+30. **Konsistensi Profil `VOICE:` (v4.0):** mengecek kelengkapan `VOICE:` lintas tokoh di `cast.md` saat workflow hybrid aktif.
+31. **Google Flow Prominent-People Policy Guard (Baru v4.1):** memblokir nama tokoh sejarah/politik/publik nyata (Indonesia & global) serta frasa kemiripan (`looks like`, `founding father`, `proklamator`, kombinasi ikonografi pemimpin) di seluruh blok termasuk `Avoid:`.
+32. **Keselamatan Konten Sejarah & Operasional Google Flow (Baru v4.1):** mendeteksi gelar kekuasaan historis tanpa jangkar tokoh fiktif, pemicu kekerasan grafis/simbol kebencian, risiko minor fotorealistik, dan durasi klip > 8 detik pada target `flow`.
 
 Perbaiki proyek sampai keluar `Semua cek lolos.` sebelum diserahkan.
 
@@ -56,7 +64,7 @@ Buka `<folder_proyek>/board.html` di browser dan pastikan seluruh kartu status b
 
 ---
 
-## Langkah 3 · Matriks 24 Gejala → Penyebab → Perbaikan Bedah
+## Langkah 3 · Matriks 26 Gejala → Penyebab → Perbaikan Bedah
 
 Bisa dikueri cepat kapan saja melalui:
 `python assets/tools/dissect_video.py diagnose "<kata kunci gejala>"`
@@ -87,6 +95,8 @@ Bisa dikueri cepat kapan saja melalui:
 | 22 | Shot wide menyalin komposisi plate mentah-mentah | Sudut wide terpenting berlawanan dengan komposisi set plate | Generate ulang plate dari sudut wide shot terpenting adegan |
 | 23 | Bekas kotak / petak bersih di debu berubah jadi keset/lempengan | Ketiadaan ditulis dengan kata kontras (`darker`, `deeper colour`) | Ganti menjadi deskripsi permukaan rata: `flat, level with the floor, nothing on it, not an object` |
 | 24 | Muncul baris dialog tambahan di luar layar (*off-screen hallucination*) | Close-up tanpa wajah terlalu dekat momen dialog | Kunci jumlah total kalimat di `LANGUAGE`, atau pindahkan dialog ke shot yang menampilkan wajah pembicara |
+| 25 | Google Flow menolak karena kebijakan tokoh berpengaruh (*Prominent People Policy*) | Prompt menyebut nama tokoh sejarah/publik nyata (termasuk di `Avoid:`) atau frasa kemiripan | Ganti dengan saksi fiktif biasa (`Original fictional period character, ordinary non-famous face, not based on any real historical or public figure.`) atau framing non-likeness; audit via `policy-check` |
+| 26 | Google Flow menolak adegan sejarah karena sensitivitas perang/kekerasan atau minor | Prompt memakai kata kekerasan grafis/simbol kebencian atau subjek anak `<18` tahun fotorealistik | Alihkan penceritaan ke properti/suara/bayangan tidak langsung dan gunakan tokoh dewasa biasa; audit via `policy-check --target flow` |
 
 ---
 

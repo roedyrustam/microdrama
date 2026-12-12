@@ -1,8 +1,8 @@
 {
   "name": "microdrama",
   "displayName": "Microdrama",
-  "version": "4.0.0",
-  "description": "Precision AI live-action video architecture & prompt engineering system v4.0 — 7 gated workflows, modular stdlib engine, MCP Server v2 (14 tools + resources + prompts), 30-point semantic verifier, multi-model & SRT/VTT/EDL exporter, Live Studio v4.0, and ffmpeg/Whisper clip dissection.",
+  "version": "4.1.0",
+  "description": "Precision AI live-action video architecture & prompt engineering system v4.1 — 7 gated workflows, modular stdlib engine, MCP Server v2 (15 tools + resources + prompts), 32-point semantic & Google Flow policy verifier, multi-model (including --target flow) & SRT/VTT/EDL exporter, Live Studio v4.1, and ffmpeg/Whisper clip dissection.",
   "homepage": "https://github.com/roedyrustam/microdarama",
   "repository": "https://github.com/roedyrustam/microdarama",
   "license": "MIT",

@@ -23,19 +23,22 @@ import microdrama_mcp  # noqa: E402
 import topic_generator  # noqa: E402
 from microdrama_pkg.exporters import export_timings  # noqa: E402
 from microdrama_pkg.parser import baca_cast, extract_spoken_lines, iter_episode_dirs  # noqa: E402
+from microdrama_pkg.policy_guard import audit_text_for_flow_policy  # noqa: E402
 from microdrama_pkg.studio_server import make_studio_handler  # noqa: E402
 from microdrama_pkg.sync_engine import sync_project  # noqa: E402
 
 ALAMAT_DIR = REPO_ROOT / "assets" / "contoh" / "alamat-yang-sama"
 UNIT7_DIR = REPO_ROOT / "assets" / "contoh" / "unit-7"
+KAWAT1945_DIR = REPO_ROOT / "assets" / "contoh" / "kawat-1945"
 
 
 class TestMicrodramaV4(unittest.TestCase):
-    def test_benchmarks_pass_30_point_strict(self) -> None:
-        for proj in (ALAMAT_DIR, UNIT7_DIR):
+    def test_benchmarks_pass_32_point_strict(self) -> None:
+        for proj in (ALAMAT_DIR, UNIT7_DIR, KAWAT1945_DIR):
             rep = check_prompts.run_checks(proj, strict=True)
             self.assertEqual(rep["status"], "ok", f"{proj.name} failed: {rep['errors']}")
             self.assertEqual(rep["errors"], [])
+            self.assertTrue(rep["google_flow_safe"])
 
     def test_microdramarc_overrides_wired_in_verifier(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -131,9 +134,10 @@ class TestMicrodramaV4(unittest.TestCase):
             rc = microdrama_cli.main(["board", str(dst)])
             self.assertEqual(rc, 0)
             html_txt = (dst / "board.html").read_text(encoding="utf-8")
-            self.assertIn("Microdrama Studio v4.0", html_txt)
+            self.assertIn("Microdrama Studio v4.1", html_txt)
             self.assertIn("switchTargetModel", html_txt)
             self.assertIn("/api/state", html_txt)
+            self.assertIn("Flow Policy:", html_txt)
 
             handler_cls = make_studio_handler(
                 folder=dst,
@@ -173,6 +177,13 @@ class TestMicrodramaV4(unittest.TestCase):
                 self.assertEqual(exp_resp.status, 200)
                 exp_data = json.loads(exp_resp.read().decode("utf-8"))
                 self.assertEqual(exp_data["target_model"], "kling")
+
+                # 5. /api/policy-check works
+                conn.request("GET", "/api/policy-check?target=flow")
+                pol_resp = conn.getresponse()
+                self.assertEqual(pol_resp.status, 200)
+                pol_data = json.loads(pol_resp.read().decode("utf-8"))
+                self.assertTrue(pol_data["flow_safe"])
             finally:
                 server.shutdown()
                 server.server_close()
@@ -208,7 +219,8 @@ class TestMicrodramaV4(unittest.TestCase):
         tools_resp = microdrama_mcp.handle_rpc_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         assert tools_resp is not None
         tool_names = {t["name"] for t in tools_resp["result"]["tools"]}
-        self.assertEqual(len(tool_names), 14)
+        self.assertEqual(len(tool_names), 15)
+        self.assertIn("microdrama_policy_check", tool_names)
         self.assertIn("microdrama_dissect_analyze", tool_names)
         self.assertIn("microdrama_branch", tool_names)
         self.assertIn("microdrama_promote", tool_names)
@@ -217,6 +229,7 @@ class TestMicrodramaV4(unittest.TestCase):
         assert res_list is not None
         uris = [r["uri"] for r in res_list["result"]["resources"]]
         self.assertIn("microdrama://references/brief.md", uris)
+        self.assertIn("microdrama://references/google-flow-policy.md", uris)
         self.assertIn("microdrama://templates/cast.md", uris)
 
         res_read = microdrama_mcp.handle_rpc_request(
@@ -241,6 +254,119 @@ class TestMicrodramaV4(unittest.TestCase):
         topics_cmb = topic_generator.generate_topics(count=3, seed=7, lang="id", episodes=5, combinatorial=True)
         self.assertEqual(len(topics_cmb), 3)
         self.assertEqual(len(topics_cmb[0]["episode_arc"]), 5)
+
+        topics_hist = topic_generator.generate_topics(genre="sejarah-fiksi", count=2, seed=11, lang="id", episodes=3)
+        self.assertEqual(len(topics_hist), 2)
+        self.assertIn("1945", topics_hist[0]["logline"] + topics_hist[1]["logline"])
+
+    def test_flow_policy_blocks_indonesian_and_global_prominent_figures(self) -> None:
+        for name in ("Soekarno", "Diponegoro", "Jenderal Sudirman", "R.A. Kartini", "Gajah Mada", "Napoleon", "Einstein"):
+            res = audit_text_for_flow_policy(f"Portrait of {name} standing in an office.", context="asset_sheet", historical_mode=True)
+            self.assertFalse(res["flow_safe"], f"Expected {name} to be blocked")
+            self.assertTrue(any(v["code"] == "FLOW_PROMINENT_FIGURE" for v in res["violations"]))
+
+        # Even inside Avoid:, real prominent figure names must be blocked
+        avoid_res = audit_text_for_flow_policy(
+            "Ordinary fictional character.\nAvoid: Soekarno, blurry face",
+            context="asset_sheet",
+            historical_mode=True,
+        )
+        self.assertFalse(avoid_res["flow_safe"])
+
+        # Verifier Check #31 catches violations across cast.md, prompt-aset.md, and prompt-video.md
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = pathlib.Path(tmp) / "kawat-1945"
+            shutil.copytree(KAWAT1945_DIR, dst)
+            cast_p = dst / "cast.md"
+            cast_p.write_text(cast_p.read_text(encoding="utf-8").replace("Sutrisno", "Soekarno").replace("SUTRISNO", "SOEKARNO"), encoding="utf-8")
+            aset_p = dst / "ep01" / "prompt-aset.md"
+            aset_p.write_text(aset_p.read_text(encoding="utf-8").replace("Avoid: people,", "Avoid: Hatta, people,"), encoding="utf-8")
+            pv_p = dst / "ep01" / "prompt-video.md"
+            pv_p.write_text(pv_p.read_text(encoding="utf-8").replace("telegraph room", "Diponegoro headquarters"), encoding="utf-8")
+
+            rep = check_prompts.run_checks(dst, strict=False)
+            self.assertEqual(rep["status"], "error")
+            self.assertFalse(rep["google_flow_safe"])
+            self.assertTrue(any("cast.md" in e and "Google Flow Policy" in e for e in rep["errors"]), rep["errors"])
+            self.assertTrue(any("prompt-aset.md" in e and "Google Flow Policy" in e for e in rep["errors"]), rep["errors"])
+            self.assertTrue(any("prompt-video.md" in e and "Google Flow Policy" in e for e in rep["errors"]), rep["errors"])
+
+    def test_flow_policy_blocks_likeness_phrases_and_allows_safe_negations(self) -> None:
+        for phrase in ("looks like a founding father", "in the likeness of a proklamator", "white safari uniform at the proclamation"):
+            res = audit_text_for_flow_policy(phrase, context="video", historical_mode=True)
+            self.assertFalse(res["flow_safe"], f"Expected likeness phrase '{phrase}' to fail")
+
+        safe_txt = (
+            "Indonesian man, 32 years old. Original fictional period character, ordinary non-famous face, "
+            "not based on any real historical or public figure.\n"
+            "Avoid: real historical figures, celebrity likeness, watermark."
+        )
+        safe_res = audit_text_for_flow_policy(safe_txt, context="asset_sheet", historical_mode=True, flow_target=True)
+        self.assertTrue(safe_res["flow_safe"], safe_res["violations"])
+        self.assertEqual(safe_res["warnings"], [])
+
+    def test_flow_policy_historical_warnings_and_custom_rc_overrides(self) -> None:
+        # Leader title without fictional anchor + graphic violence + minor risk
+        warn_res = audit_text_for_flow_policy(
+            "Indonesian general, 14 years old, standing amid blood splatter and corpses.",
+            context="asset_sheet",
+            historical_mode=True,
+            flow_target=True,
+        )
+        warn_codes = {w["code"] for w in warn_res["warnings"]}
+        self.assertIn("FLOW_TITLE_ANCHOR", warn_codes)
+        self.assertIn("FLOW_HISTORICAL_SAFETY", warn_codes)
+        self.assertIn("FLOW_MINOR_RISK", warn_codes)
+
+        # Custom blocked_figures & allowed_names in .microdramarc.json + >8s clip warning
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = pathlib.Path(tmp) / "unit-7"
+            shutil.copytree(UNIT7_DIR, dst)
+            (dst / ".microdramarc.json").write_text(
+                json.dumps({"target_model": "flow", "blocked_figures": ["Dian Puspitasari"], "allowed_names": []}),
+                encoding="utf-8",
+            )
+            rep = check_prompts.run_checks(dst, strict=False)
+            self.assertEqual(rep["status"], "error")
+            self.assertTrue(any("Dian Puspitasari" in e for e in rep["errors"]), rep["errors"])
+            self.assertTrue(any("melebihi batas 8 detik" in w for w in rep["warnings"]), rep["warnings"])
+
+            # Whitelisting via allowed_names clears the custom block
+            (dst / ".microdramarc.json").write_text(
+                json.dumps({"target_model": "flow", "blocked_figures": ["Dian Puspitasari"], "allowed_names": ["Dian Puspitasari"]}),
+                encoding="utf-8",
+            )
+            rep_ok = check_prompts.run_checks(dst, strict=False)
+            self.assertTrue(rep_ok["google_flow_safe"], rep_ok["errors"])
+
+    def test_cli_policy_check_flow_export_and_mcp_policy_tool(self) -> None:
+        self.assertEqual(microdrama_cli.main(["policy-check", str(KAWAT1945_DIR), "--target", "flow", "--strict"]), 0)
+        bundle = microdrama_cli.build_export_bundle(KAWAT1945_DIR, target="flow")
+        self.assertTrue(bundle["historical_mode"])
+        self.assertTrue(bundle["google_flow_policy"]["flow_safe"])
+        first_adapter = bundle["episodes"][0]["scenes"][0]["target_adapter"]
+        self.assertEqual(first_adapter["target"], "flow")
+        self.assertEqual(first_adapter["flow_clip_plan"][0]["duration_s"], 8)
+        self.assertTrue(first_adapter["policy_audit"]["flow_safe"])
+
+        mcp_pol = microdrama_mcp.handle_rpc_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 99,
+                "method": "tools/call",
+                "params": {
+                    "name": "microdrama_policy_check",
+                    "arguments": {"folder": str(KAWAT1945_DIR), "target": "flow", "strict": True},
+                },
+            }
+        )
+        assert mcp_pol is not None
+        pol_payload = json.loads(mcp_pol["result"]["content"][0]["text"])
+        self.assertTrue(pol_payload["flow_safe"])
+        self.assertTrue(pol_payload["historical_mode"])
+
+        diag = dissect_video.main(["diagnose", "tokoh berpengaruh"])
+        self.assertEqual(diag, 0)
 
 
 if __name__ == "__main__":

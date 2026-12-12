@@ -150,3 +150,4 @@ Judul bagian wajib persis `SHOT BREAKDOWN`.
 | Kata `subtitle` / `caption` di luar blok `LANGUAGE` | Memicu model menggambar teks di bawah frame |
 | `8k`, `4k`, `masterpiece`, `ultra realistic`, `award winning`, `dramatic lighting` | Kata kosong tanpa informasi optis/cahaya |
 | `SCREENPLAY` atau `SCENE 1` bernomor di dalam prompt | Setiap prompt adalah 1 generate independen |
+| Nama tokoh berpengaruh/sejarah nyata & frasa kemiripan (`looks like`, `founding father`, `proklamator`) | Ditolak oleh kebijakan tokoh berpengaruh Google Flow (*Prominent People Policy*); ganti dengan saksi fiktif biasa atau framing non-likeness (tampak belakang, siluet, tangan/artefak) |

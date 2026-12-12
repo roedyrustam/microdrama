@@ -1,6 +1,6 @@
 {
   "name": "microdrama",
-  "description": "Microdrama v3.0 — Precision AI live-action video planner, director subagent, stdlib MCP server, 25-point prompt verifier, multi-model exporter, Live Studio v3.0, and post-generation clip dissector.",
+  "description": "Microdrama v4.1 — Precision AI live-action video planner, director subagent, stdlib MCP server, 32-point prompt & Google Flow policy verifier, multi-model exporter, Live Studio v4.1, and post-generation clip dissector.",
   "owner": {
     "name": "Roedy Rustam",
     "url": "https://github.com/roedyrustam"
@@ -10,8 +10,8 @@
       "name": "microdrama",
       "source": "./",
       "displayName": "Microdrama",
-      "description": "Microdrama series, short films and single scenes planned through 7 gates with 3 approvals: concept, locked cast/set bible, shot list with 180-degree blocking & risk audit, 3-panel sheet prompts, wide-matched plates, and 11-block video prompts (4–30s). Includes microdrama-director subagent, stdlib MCP server, gate status inspector, multi-model JSON & SRT exporter, 25-point semantic checker, auto-sync CLI, Live Production Studio v3.0 (board.html & serve), and post-gen repair loop.",
-      "version": "3.0.0",
+      "description": "Microdrama series, short films and single scenes planned through 7 gates with 3 approvals: concept, locked cast/set bible, shot list with 180-degree blocking & risk audit, 3-panel sheet prompts, wide-matched plates, and 11-block video prompts (4–30s). Includes microdrama-director subagent, stdlib MCP server (15 tools), gate status inspector, multi-model JSON (including Google Flow) & SRT/VTT/EDL exporter, 32-point semantic & Google Flow policy checker, auto-sync CLI, Live Production Studio v4.1 (board.html & serve), and post-gen repair loop.",
+      "version": "4.1.0",
       "author": {
         "name": "Roedy Rustam",
         "url": "https://github.com/roedyrustam"

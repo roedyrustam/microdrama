@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Microdrama v4.0 Post-Generation Video Dissector & Repair Loop CLI (Gerbang 7).
+"""Microdrama v4.1 Post-Generation Video Dissector & Repair Loop CLI (Gerbang 7).
 
 Zero external Python packages required. Uses ffmpeg/ffprobe/whisper on PATH if available.
 
@@ -196,6 +196,20 @@ SYMPTOMS: list[dict[str, str]] = [
         "perbaikan": "Kunci jumlah tepat baris dialog di LANGUAGE atau pindahkan dialog ke shot yang memperlihatkan wajah pembicara.",
         "tags": "dialog palsu off-screen halusinasi suara close-up tangan",
     },
+    {
+        "id": "25",
+        "gejala": "Google Flow menolak generate karena kebijakan tokoh berpengaruh (Prominent People Policy)",
+        "penyebab": "Prompt sheet/video atau konten sejarah menyebut nama tokoh nyata/berpengaruh (termasuk di Avoid:), frasa kemiripan ('looks like'), atau ikonografi pemimpin sejarah.",
+        "perbaikan": "Ganti dengan saksi fiktif biasa ('Original fictional period character, ordinary non-famous face, not based on any real historical or public figure') atau pakai framing non-likeness (tampak belakang, siluet, tangan/artefak). Jalankan `microdrama_cli.py policy-check <folder>`.",
+        "tags": "google flow kebijakan tokoh berpengaruh prominent people sejarah historical pahlawan politikus ditolak policy avoid",
+    },
+    {
+        "id": "26",
+        "gejala": "Google Flow menolak adegan sejarah karena sensitivitas perang/kekerasan atau subjek di bawah umur",
+        "penyebab": "Prompt memakai kata kekerasan grafis (gore/mayat/simbol kebencian) atau mendeskripsikan anak di bawah umur dalam gaya fotorealistik.",
+        "perbaikan": "Alihkan penceritaan dampak perang ke properti/suara/bayangan tidak langsung dan gunakan tokoh dewasa biasa. Audit ulang via `microdrama_cli.py policy-check <folder> --target flow`.",
+        "tags": "google flow sejarah kekerasan perang gore minor anak ditolak safety filter",
+    },
 ]
 
 
@@ -234,7 +248,7 @@ def cmd_diagnose(args: argparse.Namespace) -> int:
         if output_json:
             print(json.dumps({"query": args.query, "matches": []}, ensure_ascii=False, indent=2))
         else:
-            print(f"Tidak ada gejala yang cocok persis untuk '{args.query}'. Jalankan dengan --list untuk melihat seluruh 24 pola.")
+            print(f"Tidak ada gejala yang cocok persis untuk '{args.query}'. Jalankan dengan --list untuk melihat seluruh {len(SYMPTOMS)} pola.")
         return 1
 
     if output_json:
@@ -551,12 +565,12 @@ def cmd_promote(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Microdrama v4.0 Video Dissector & Repair Loop")
+    parser = argparse.ArgumentParser(description="Microdrama v4.1 Video Dissector & Repair Loop")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_diag = sub.add_parser("diagnose", help="Cari akar masalah & perbaikan bedah dari gejala hasil generate")
     p_diag.add_argument("query", nargs="?", default="")
-    p_diag.add_argument("--list", action="store_true", help="Tampilkan seluruh 24 pola gejala")
+    p_diag.add_argument("--list", action="store_true", help=f"Tampilkan seluruh {len(SYMPTOMS)} pola gejala")
     p_diag.add_argument("--json", dest="output_json", action="store_true", help="Keluaran JSON terstruktur")
 
     p_ana = sub.add_parser("analyze", help="Bedah klip MP4 dengan ffmpeg (cut, freeze-frame, contact sheet, & Whisper)")

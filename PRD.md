@@ -1,9 +1,9 @@
-# Product Requirements Document (PRD) — Microdrama v4.0
+# Product Requirements Document (PRD) — Microdrama v4.1
 
 ## 1. Executive Summary
 **Microdrama** is an Agent Skill, specialist subagent (`microdrama-director`), stdlib MCP Server v2, and deterministic Python 3 production toolkit for planning live-action AI video (vertical microdrama series, short films, and single scenes/trailers) and generating model-agnostic image and video prompts. Microdrama **never calls media-generation APIs**; it produces structured, cross-verified production text artifacts, multi-model JSON & SRT/VTT/EDL NLE export bundles, and an interactive Live Local Production Studio (`board.html` + hardened `serve`) that eliminate the core failure modes of AI video generation.
 
-**Microdrama v4.0** modularizes the engine (`assets/tools/microdrama_pkg/`), expands the verifier from 25 to **30 automated checks** with full `.microdramarc.json` config wiring, adds **Live Studio v4.0** (interactive toolbar, Model Target Switcher, `.microdrama-state.json` persistence, localhost security hardening), **SRT/WebVTT/CMX 3600 EDL** export, **Dissector v2** (`freezedetect` & Whisper dialogue audit), **MCP Server v2** (14 tools + Resources + Prompts), and a **combinatorial bilingual Topic Generator**.
+**Microdrama v4.1** adds the **Google Flow Prominent-People & Historical Content Policy Guard (`policy_guard.py`)**, expands the verifier from 30 to **32 automated checks** (preventing real prominent figure names/likeness cues even in `Avoid:` and ensuring historical dramatization safety), adds `--target flow` with 4–8s `flow_clip_plan` segmentation, adds `policy-check` CLI & MCP tool (`15 tools`), adds `GET /api/policy-check` & policy safety badge in **Live Studio v4.1**, adds the `sejarah-fiksi` topic genre, and ships the verified 1945 historical benchmark `assets/contoh/kawat-1945/`.
 
 ---
 

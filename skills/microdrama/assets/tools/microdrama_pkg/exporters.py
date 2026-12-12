@@ -12,19 +12,35 @@ from .parser import (
     baca_set,
     collect_asset_maps,
     iter_episode_dirs,
+    load_project_config,
     parse_brief,
     parse_episode_scenes,
     parse_konsep,
 )
+from .policy_guard import (
+    audit_project_flow_policy,
+    audit_text_for_flow_policy,
+    is_historical_project,
+    plan_flow_clips,
+)
 
-EXPORT_TARGETS = ("generic", "kling", "seedance", "veo31", "sora2", "runway", "comfyui")
+EXPORT_TARGETS = ("generic", "flow", "kling", "seedance", "veo31", "sora2", "runway", "comfyui")
 TIMING_FORMATS = ("srt", "vtt", "edl")
 
 
-def adapt_scene_for_target(scene: dict[str, Any], target: str, ratio: str) -> dict[str, Any]:
+def adapt_scene_for_target(
+    scene: dict[str, Any],
+    target: str,
+    ratio: str,
+    historical_mode: bool = False,
+    cfg: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Build read-only model-adaptive payload preview without invoking any external API."""
+    cfg = cfg or {}
     slots = scene.get("element_slots") or []
     prompt_raw = scene.get("prompt", "")
+    custom_blocked = list(cfg.get("blocked_figures") or [])
+    custom_allowed = list(cfg.get("allowed_names") or [])
     if target == "kling":
         return {
             "target": "kling",
@@ -50,13 +66,47 @@ def adapt_scene_for_target(scene: dict[str, Any], target: str, ratio: str) -> di
             "reference_images": images,
             "prompt": prompt_sd,
         }
+    if target == "flow":
+        policy_audit = audit_text_for_flow_policy(
+            prompt_raw,
+            context="video",
+            historical_mode=historical_mode,
+            flow_target=True,
+            custom_blocked=custom_blocked,
+            custom_allowed=custom_allowed,
+        )
+        return {
+            "target": "flow",
+            "mode": "google_flow_ingredients_and_extend",
+            "aspect_ratio": ratio,
+            "duration_seconds": scene.get("dur", 0),
+            "ingredients": [{"index": s["slot"], "file": s["file"], "token": s.get("token", "")} for s in slots],
+            "flow_clip_plan": plan_flow_clips(scene.get("shot_bars", []), max_clip_s=8),
+            "policy_audit": policy_audit,
+            "policy_guidelines": [
+                "Gunakan 3-panel character sheet tokoh fiktif biasa sebagai Ingredients (tanpa nama/kemiripan tokoh berpengaruh).",
+                "Untuk konten sejarah, pertahankan framing non-likeness (tampak belakang, siluet, tangan/artefak) bila perlu merepresentasikan figur era.",
+                "Setiap generasi Google Flow Veo 3.1 berdurasi 4-8 detik; sambung antar klip lewat Scene Extend atau First/Last Frame.",
+            ],
+            "prompt": prompt_raw,
+        }
     if target == "veo31":
+        policy_audit = audit_text_for_flow_policy(
+            prompt_raw,
+            context="video",
+            historical_mode=historical_mode,
+            flow_target=True,
+            custom_blocked=custom_blocked,
+            custom_allowed=custom_allowed,
+        )
         return {
             "target": "veo31",
             "mode": "ingredients_to_video",
             "aspect_ratio": ratio,
             "duration_seconds": scene.get("dur", 0),
             "ingredients": [{"index": s["slot"], "file": s["file"], "token": s.get("token", "")} for s in slots],
+            "flow_clip_plan": plan_flow_clips(scene.get("shot_bars", []), max_clip_s=8),
+            "policy_audit": policy_audit,
             "prompt": prompt_raw,
         }
     if target == "sora2":
@@ -113,7 +163,11 @@ def build_export_bundle(folder: pathlib.Path, verifier_module: Any, target: str 
     """Package locked bible (including VOICE profiles), pacing metrics, and model-adaptive prompts into JSON."""
     if target not in EXPORT_TARGETS:
         raise ValueError(f"Target export tidak dikenal: {target!r}. Pilihan: {', '.join(EXPORT_TARGETS)}")
+    cfg = load_project_config(folder)
     brief = parse_brief(folder)
+    konsep_p = folder / "konsep.md"
+    konsep_text = konsep_p.read_text(encoding="utf-8") if konsep_p.exists() else ""
+    historical_mode = is_historical_project(brief, cfg, konsep_text)
     konsep = parse_konsep(folder)
     cast = baca_cast(folder)
     sets = baca_set(folder)
@@ -124,14 +178,23 @@ def build_export_bundle(folder: pathlib.Path, verifier_module: Any, target: str 
     for ep in ep_dirs:
         ep_data = parse_episode_scenes(ep, file_to_token=f2t, token_to_file=t2f)
         for sc in ep_data.get("scenes", []):
-            sc["target_adapter"] = adapt_scene_for_target(sc, target=target, ratio=ratio)
+            sc["target_adapter"] = adapt_scene_for_target(
+                sc,
+                target=target,
+                ratio=ratio,
+                historical_mode=historical_mode,
+                cfg=cfg,
+            )
         episodes.append(ep_data)
     report = verifier_module.run_checks(folder, strict=False)
+    policy_report = audit_project_flow_policy(folder, target_model=target)
 
     return {
         "schema_version": "microdrama.export.v2",
         "plugin_version": PLUGIN_VERSION,
         "target_model": target,
+        "historical_mode": historical_mode,
+        "google_flow_policy": policy_report,
         "project": {
             "slug": folder.name,
             "title": brief.get("Title", folder.name),

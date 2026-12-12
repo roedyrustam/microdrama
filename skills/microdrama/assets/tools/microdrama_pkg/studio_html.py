@@ -1,13 +1,14 @@
-"""Live Production Studio HTML generator (board.html v4.0) for Microdrama.
+"""Live Production Studio HTML generator (board.html v4.1) for Microdrama.
 
 Features:
 - Live Studio toolbar auto-enabled when served via `microdrama serve` (Sync, Re-Check, Rebuild, Export)
-- Interactive Model Target Switcher (Generic, Kling @Element, Seedance @Image, Veo 3.1, Sora 2, Runway, ComfyUI)
+- Interactive Model Target Switcher (Generic, Google Flow, Kling @Element, Seedance @Image, Veo 3.1, Sora 2, Runway, ComfyUI)
+- Google Flow Prominent-People & Historical Policy Safety Badge
 - VOICE profile display in Cast Bible cards
 - Config-driven WPS pacing warnings (.microdramarc.json)
 - Local image, MP4 clip, and dissect contact-sheet previews
 - Persistent status tracking via `/api/state` (.microdrama-state.json) with `localStorage` fallback
-- Interactive 24-symptom post-gen diagnosis search
+- Interactive 26-symptom post-gen diagnosis search
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ from .parser import (
     parse_episode_scenes,
     parse_konsep,
 )
+from .policy_guard import audit_project_flow_policy
 
 
 def _find_local_media_preview(folder: pathlib.Path, ep_name: str, scene_idx: int) -> str:
@@ -68,7 +70,7 @@ def build_board_html(
     verifier_module: Any,
     symptoms: list[dict[str, str]],
 ) -> str:
-    """Build standalone HTML Production Studio (board.html v4.0)."""
+    """Build standalone HTML Production Studio (board.html v4.1)."""
     cfg = load_project_config(folder)
     max_wps = float(cfg.get("max_wps", MAX_WPS))
     default_target = str(cfg.get("target_model", "generic")).lower()
@@ -76,6 +78,8 @@ def build_board_html(
         default_target = "generic"
 
     report = verifier_module.run_checks(folder, strict=False)
+    policy_report = audit_project_flow_policy(folder, target_model=default_target)
+    historical_mode = bool(policy_report.get("historical_mode", False))
     brief = parse_brief(folder)
     konsep = parse_konsep(folder)
     cast = baca_cast(folder)
@@ -89,10 +93,17 @@ def build_board_html(
 
     badge_cls = "badge-ok" if report["status"] == "ok" else "badge-err"
     badge_txt = (
-        f"30-Point Verifier: LOLOS ({len(episodes)} Ep · {len(cast)} Cast · {len(sets)} Set/Prop)"
+        f"32-Point Verifier: LOLOS ({len(episodes)} Ep · {len(cast)} Cast · {len(sets)} Set/Prop)"
         if report["status"] == "ok"
-        else f"30-Point Verifier: {len(report['errors'])} Masalah"
+        else f"32-Point Verifier: {len(report['errors'])} Masalah"
     )
+    policy_cls = "badge-ok" if policy_report["flow_safe"] else "badge-err"
+    policy_txt = (
+        "Flow Policy: AMAN"
+        if policy_report["flow_safe"]
+        else f"Flow Policy: {policy_report['violation_count']} Pelanggaran"
+    )
+    hist_pill = "<span class='hist-badge'>Mode Sejarah Aman</span>" if historical_mode else ""
 
     issues_html = ""
     if report["errors"] or report["warnings"]:
@@ -176,7 +187,13 @@ def build_board_html(
             # Precompute target-adapted prompt variants for client-side Target Switcher
             variants: dict[str, str] = {}
             for tgt in EXPORT_TARGETS:
-                adapted = adapt_scene_for_target(sc, target=tgt, ratio=ratio)
+                adapted = adapt_scene_for_target(
+                    sc,
+                    target=tgt,
+                    ratio=ratio,
+                    historical_mode=historical_mode,
+                    cfg=cfg,
+                )
                 variants[tgt] = adapted.get("prompt") or adapted.get("positive_prompt") or sc["prompt"]
             scene_adapters_map[spid] = variants
 
@@ -281,7 +298,7 @@ def build_board_html(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Microdrama Studio v4.0 — {html.escape(brief.get('Title', 'Proyek'))}</title>
+<title>Microdrama Studio v4.1 — {html.escape(brief.get('Title', 'Proyek'))}</title>
 <style>
   :root {{
     --bg: #0c0f14; --surface: #141922; --surface-2: #1b222e; --border: #262e3d;
@@ -302,6 +319,7 @@ def build_board_html(
   .toast {{ font-size: 12px; color: var(--accent); margin-left: 6px; }}
   .badge-ok {{ background: rgba(16,185,129,0.12); color: #34d399; border: 1px solid rgba(16,185,129,0.35); padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }}
   .badge-err {{ background: rgba(239,68,68,0.12); color: #f87171; border: 1px solid rgba(239,68,68,0.35); padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; }}
+  .hist-badge {{ font-size: 11px; font-weight: 600; color: #93c5fd; background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.35); padding: 4px 9px; border-radius: 5px; }}
   .grid-meta {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }}
   .meta-box {{ background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }}
   .meta-k {{ font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }}
@@ -360,7 +378,7 @@ def build_board_html(
 <div class="wrap">
   <header class="topbar">
     <div>
-      <h1>Microdrama Studio v4.0 · {html.escape(brief.get('Title', 'Proyek'))}</h1>
+      <h1>Microdrama Studio v4.1 · {html.escape(brief.get('Title', 'Proyek'))}</h1>
       <div class="sub">{html.escape(brief.get('Topik', ''))}</div>
     </div>
     <div id="verifier-badge" class="{badge_cls}">{html.escape(badge_txt)}</div>
@@ -370,12 +388,14 @@ def build_board_html(
     <div class="studio-bar-left">
       <label for="target-model-sel" class="muted">Adaptor Model:</label>
       <select id="target-model-sel" class="status-sel" onchange="switchTargetModel(this.value)">{target_opts}</select>
+      <span id="policy-badge" class="{policy_cls}">{html.escape(policy_txt)}</span>
+      {hist_pill}
       <span id="live-indicator" class="live-badge live-only">LIVE STUDIO</span>
       <span id="live-toast" class="toast"></span>
     </div>
     <div class="studio-bar-right live-only" id="live-actions">
       <button class="copy-btn" onclick="liveAction('/api/sync', 'POST', 'Bible disinkronkan!')">Sync Bible</button>
-      <button class="copy-btn" onclick="liveCheck()">Re-Check 30-Poin</button>
+      <button class="copy-btn" onclick="liveCheck()">Re-Check 32-Poin</button>
       <button class="copy-btn" onclick="liveRebuild()">Rebuild Board</button>
       <button class="copy-btn" onclick="downloadLiveExport()">Unduh Export JSON</button>
     </div>
@@ -407,8 +427,8 @@ def build_board_html(
   {''.join(ep_sections)}
 
   <section class="card" id="symptom-finder" style="margin-top:28px;">
-    <h2>Diagnosa Cepat 24 Gejala Plot Hole</h2>
-    <p class="muted">Cari gejala klip AI pasca-generate dari basis aturan <code>dissect_video.py</code> (contoh: <code>pintu</code>, <code>kedip</code>, <code>lip sync</code>, <code>dua plate</code>, <code>wajah</code>).</p>
+    <h2>Diagnosa Cepat {len(symptoms)} Gejala Plot Hole & Kebijakan</h2>
+    <p class="muted">Cari gejala klip AI pasca-generate dari basis aturan <code>dissect_video.py</code> (contoh: <code>pintu</code>, <code>tokoh berpengaruh</code>, <code>sejarah</code>, <code>lip sync</code>, <code>dua plate</code>).</p>
     <input id="sym-search" type="search" class="sym-input" placeholder="Ketik kata kunci gejala atau tag perbaikan..." oninput="filterSymptoms()">
     <div id="sym-count" class="muted" style="margin:8px 0 12px;"></div>
     <div id="sym-list" class="sym-grid"></div>
@@ -455,10 +475,10 @@ async function liveCheck() {{
       const ok = data.status === 'ok';
       badge.className = ok ? 'badge-ok' : 'badge-err';
       badge.textContent = ok
-        ? '30-Point Verifier: LOLOS (' + (data.warnings ? data.warnings.length : 0) + ' warning)'
-        : '30-Point Verifier: ' + (data.errors ? data.errors.length : 0) + ' Masalah';
+        ? '32-Point Verifier: LOLOS (' + (data.warnings ? data.warnings.length : 0) + ' warning)'
+        : '32-Point Verifier: ' + (data.errors ? data.errors.length : 0) + ' Masalah';
     }}
-    showToast(data.status === 'ok' ? 'Semua 30 cek lolos!' : 'Ditemukan ' + data.errors.length + ' masalah');
+    showToast(data.status === 'ok' ? 'Semua 32 cek lolos!' : 'Ditemukan ' + data.errors.length + ' masalah');
   }} catch (e) {{
     showToast('Gagal menjalankan check: ' + e.message);
   }}

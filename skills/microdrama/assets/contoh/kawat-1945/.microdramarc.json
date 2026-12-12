@@ -1,0 +1,6 @@
+{
+  "target_model": "flow",
+  "historical_mode": true,
+  "google_flow_policy": true,
+  "max_wps": 3.2
+}
