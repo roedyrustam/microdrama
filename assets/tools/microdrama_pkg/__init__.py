@@ -4,7 +4,7 @@ from __future__ import annotations
 import pathlib
 from importlib import resources
 
-PLUGIN_VERSION = "4.1.0"
+PLUGIN_VERSION = "4.1.1"
 
 PKG_DIR = pathlib.Path(__file__).resolve().parent
 TOOLS_DIR = PKG_DIR.parent

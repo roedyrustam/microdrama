@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "microdrama"
-version = "4.1.0"
+version = "4.1.1"
 description = "Precision AI Live-Action Video & Microdrama Production System — 7-Gate Workflow, 32-Point Verifier & Google Flow Policy Guard, Stdlib MCP Server v2, Multi-Model & NLE Exporter, and Live Studio v4.1."
 readme = "README.md"
 license = {text = "MIT"}
@@ -16,8 +16,8 @@ keywords = ["microdrama", "ai-video", "prompt-engineering", "screenplay", "mcp-s
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/roedyrustam/microdarama"
-Repository = "https://github.com/roedyrustam/microdarama"
+Homepage = "https://github.com/roedyrustam/microdrama"
+Repository = "https://github.com/roedyrustam/microdrama"
 
 [project.scripts]
 microdrama = "microdrama_tools.microdrama_cli:main"
@@ -26,11 +26,7 @@ microdrama-dissect = "microdrama_tools.dissect_video:main"
 microdrama-mcp = "microdrama_tools.microdrama_mcp:main"
 
 [tool.setuptools]
-package-dir = {
-  "microdrama_tools" = "assets/tools",
-  "microdrama_tools._data.template" = "assets/template",
-  "microdrama_tools._data.references" = "references",
-}
+package-dir = {"microdrama_tools" = "assets/tools", "microdrama_tools._data.template" = "assets/template", "microdrama_tools._data.references" = "references"}
 packages = [
   "microdrama_tools",
   "microdrama_tools.microdrama_pkg",

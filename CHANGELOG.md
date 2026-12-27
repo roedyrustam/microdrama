@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.1.1 — 2026-12-27 (Perbaikan Bug)
+
+- **`sync` tidak lagi menghapus deskripsi properti** di blok `LOCATION` `prompt-video.md` saat ada set bertoken di atasnya.
+- **`sync` tidak lagi melaporkan perubahan** yang hanya berupa beda pembungkusan baris; karakter backslash di `cast.md`/`set.md` kini disalin apa adanya.
+- **`pyproject.toml` diperbaiki** (TOML tidak valid sehingga `pip install .` gagal); CI kini menguji instalasi paket.
+- **`add-ep`** tidak lagi memasukkan placeholder `<nama>_sheet.png` ke daftar pakai ulang.
+- **Live Studio**: cek `Host` juga pada `GET`/`HEAD` (DNS rebinding), `HEAD` tidak bisa membaca dotfile, body `/api/state` yang tidak valid ditolak dengan `400`.
+- **MCP Server**: input stdio selalu UTF-8 (penting di Windows); pesan JSON-RPC non-objek tidak lagi membuat server berhenti.
+- **`export-srt --fps`** menolak nilai nol/negatif.
+- Tautan repo `microdarama` → `microdrama`, teks "30-Point" lama, dan berkas `__pycache__` yang ter-commit dibersihkan.
+
 ## 4.1.0 — 2026-12-12 (Google Flow Prominent-People & Historical Content Policy-Safe Engine)
 
 **Penambahan engine kepatuhan kebijakan Google Flow (*Prominent People Policy* & konten sejarah) di seluruh pipeline: modul `policy_guard.py`, upgrade Verifier menjadi 32-poin, subperintah `policy-check`, adaptor ekspor `--target flow` dengan rencana pemecahan klip 4–8 detik, benchmark sejarah `kawat-1945`, genre `sejarah-fiksi`, gejala #25–#26, tool MCP #15, dan Studio UI v4.1.**

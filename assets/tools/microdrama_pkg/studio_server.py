@@ -18,10 +18,18 @@ from .policy_guard import audit_project_flow_policy
 _LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1", "[::1]"}
 
 
+def _is_local_host(headers: Any) -> bool:
+    """Validate the Host header (port stripped, IPv6 literals supported)."""
+    host = (headers.get("Host") or "").strip().lower()
+    if not host:
+        return True
+    name = host.split("]")[0] + "]" if host.startswith("[") else host.split(":")[0]
+    return name in _LOCAL_HOSTS
+
+
 def _is_local_origin(headers: Any) -> bool:
     """Validate that Origin/Referer (if sent) and Host point to localhost only."""
-    host = (headers.get("Host") or "").split(":")[0].strip().lower()
-    if host and host not in _LOCAL_HOSTS:
+    if not _is_local_host(headers):
         return False
     origin = headers.get("Origin")
     if origin:
@@ -71,7 +79,19 @@ def make_studio_handler(
             except Exception:
                 return {}
 
+        def _rebinding_blocked(self) -> bool:
+            """A loopback-bound server must only answer to loopback host names (DNS rebinding)."""
+            bound = str(self.server.server_address[0])
+            return bound in {"127.0.0.1", "::1"} and not _is_local_host(self.headers)
+
+        def do_HEAD(self) -> None:  # noqa: N802
+            if self._rebinding_blocked() or _has_dotfile_segment(urllib.parse.urlparse(self.path).path):
+                return self.send_error(403)
+            return super().do_HEAD()
+
         def do_GET(self) -> None:  # noqa: N802
+            if self._rebinding_blocked():
+                return self._send_json({"error": "Host tidak diizinkan"}, code=403)
             parsed = urllib.parse.urlparse(self.path)
             if parsed.path in {"/", ""}:
                 self.path = "/board.html"
@@ -107,12 +127,17 @@ def make_studio_handler(
                 rc = rebuild_fn(folder)
                 return self._send_json({"ok": rc == 0})
             if parsed.path == "/api/state":
-                length = int(self.headers.get("Content-Length") or "0")
+                try:
+                    length = max(0, int(self.headers.get("Content-Length") or "0"))
+                except ValueError:
+                    return self._send_json({"error": "Content-Length tidak valid"}, code=400)
                 raw = self.rfile.read(min(length, 65536)).decode("utf-8", errors="replace")
                 try:
                     body = json.loads(raw) if raw else {}
                 except json.JSONDecodeError:
                     return self._send_json({"error": "JSON tidak valid"}, code=400)
+                if not isinstance(body, dict):
+                    return self._send_json({"error": "Body harus objek JSON"}, code=400)
                 key = str(body.get("key") or "").strip()
                 val = str(body.get("value") or "").strip()
                 if not key or val not in {"todo", "gen", "rev", "done"}:

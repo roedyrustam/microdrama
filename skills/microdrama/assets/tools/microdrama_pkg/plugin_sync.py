@@ -84,9 +84,9 @@ def sync_agents_skill_lock(repo_root: pathlib.Path, agents_dir: pathlib.Path, ch
 
     now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     skills_map["microdrama"] = {
-        "source": "roedyrustam/microdarama",
+        "source": "roedyrustam/microdrama",
         "sourceType": "github",
-        "sourceUrl": "https://github.com/roedyrustam/microdarama.git",
+        "sourceUrl": "https://github.com/roedyrustam/microdrama.git",
         "skillPath": "skills/microdrama/SKILL.md",
         "skillFolderHash": skill_hash,
         "installedAt": existing.get("installedAt", now_iso) if isinstance(existing, dict) else now_iso,

@@ -273,7 +273,7 @@ PROMPT_DEFINITIONS: list[dict[str, Any]] = [
     },
     {
         "name": "gate-7-verify-repair",
-        "description": "Gate 7: Run 30-point verifier (--strict), build Live Studio v4.0, export bundles, or dissect post-gen defects.",
+        "description": "Gate 7: Run 32-point verifier (--strict), build Live Studio v4.1, export bundles, or dissect post-gen defects.",
         "arguments": [{"name": "project_folder", "description": "Target project folder", "required": True}],
     },
 ]
@@ -614,6 +614,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(PROMPT_DEFINITIONS, indent=2, ensure_ascii=False))
         return 0
 
+    # JSON-RPC over stdio is UTF-8; Windows would otherwise decode with the ANSI code page.
+    if hasattr(sys.stdin, "reconfigure"):
+        sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+
     for raw_line in sys.stdin:
         line = raw_line.strip()
         if not line:
@@ -625,7 +629,10 @@ def main(argv: list[str] | None = None) -> int:
             sys.stdout.write(json.dumps(err, ensure_ascii=False) + "\n")
             sys.stdout.flush()
             continue
-        resp = handle_rpc_request(msg)
+        if not isinstance(msg, dict):
+            resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request"}}
+        else:
+            resp = handle_rpc_request(msg)
         if resp is not None:
             sys.stdout.write(json.dumps(resp, ensure_ascii=False) + "\n")
             sys.stdout.flush()
