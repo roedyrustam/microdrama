@@ -120,7 +120,7 @@ def cmd_init(args: argparse.Namespace) -> int:
                     f"2. **Visual Hook** — {topic_data['hook_visual']}\n"
                     "3. **Pacing Hook** — 30 detik intensif split 4-30s"
                 )
-                content = re.sub(r"1\. \*\*<nama rumus>\*\*.*\n2\. \*\*<nama rumus>\*\*.*\n3\. \*\*<nama rumus>\*\*.*", hook_txt, content)
+                content = re.sub(r"1\. \*\*<nama rumus>\*\*.*\n2\. \*\*<nama rumus>\*\*.*\n3\. \*\*<nama rumus>\*\*.*", lambda _m: hook_txt, content)
                 content = content.replace("<diisi setelah user menjawab>", "1 (Audio Hook)")
                 rub = topic_data["rubric"]
                 avg_str = f"{topic_generator.compute_rubric_average(rub):.1f}".replace(".", ",")
@@ -178,7 +178,7 @@ def cmd_add_ep(args: argparse.Namespace) -> int:
         aset_file = prev_ep / "prompt-aset.md"
         if aset_file.exists():
             for match in re.findall(r"Simpan sebagai: `([^`]+)`", aset_file.read_text(encoding="utf-8")):
-                if match not in prior_assets:
+                if match not in prior_assets and "<" not in match:
                     prior_assets.append(match)
 
     for fname in ("naskah.md", "prompt-aset.md", "prompt-video.md"):
@@ -193,7 +193,7 @@ def cmd_add_ep(args: argparse.Namespace) -> int:
                 reuse_line = "Pakai ulang dari ep sebelumnya, jangan generate ulang: " + ", ".join(
                     f"`{a}`" for a in prior_assets
                 ) + "."
-                content = re.sub(r"^Pakai ulang dari ep .*$", reuse_line, content, flags=re.M)
+                content = re.sub(r"^Pakai ulang dari ep .*$", lambda _m: reuse_line, content, flags=re.M)
             else:
                 content = re.sub(r"^Pakai ulang dari ep .*\n\n", "", content, flags=re.M)
         (ep_dir / fname).write_text(content, encoding="utf-8")
@@ -433,7 +433,10 @@ def cmd_export_srt(args: argparse.Namespace) -> int:
         return 1
 
     fmt = getattr(args, "format", "srt") or "srt"
-    fps = int(getattr(args, "fps", 24) or 24)
+    fps = int(getattr(args, "fps", 24))
+    if fps <= 0:
+        print("--fps harus lebih besar dari 0.", file=sys.stderr)
+        return 1
     out_dir = pathlib.Path(args.out) if getattr(args, "out", None) else None
     try:
         written = export_timings(folder, fmt=fmt, ep_filter=getattr(args, "ep", None), out_dir=out_dir, fps=fps)

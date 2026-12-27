@@ -49,13 +49,13 @@ def compute_prompt_aset_sync(
                 orang, _, baju = c["panjang"].partition("WARDROBE:")
                 new_body = re.sub(
                     r"THE PERSON:.*?(?=\n\s*\nWARDROBE:)",
-                    "THE PERSON: " + orang.strip(),
+                    lambda _m: "THE PERSON: " + orang.strip(),
                     new_body,
                     flags=re.S,
                 )
                 new_body = re.sub(
                     r"WARDROBE:.*?(?=\n\s*\nA clean white sans-serif label)",
-                    "WARDROBE:" + baju.rstrip(),
+                    lambda _m: "WARDROBE:" + baju.rstrip(),
                     new_body,
                     flags=re.S,
                 )
@@ -114,23 +114,45 @@ def _sync_characters_block(char_block: str, cast: dict[str, Any]) -> str:
     return header + "\n" + "\n".join(updated) + "\n\n"
 
 
+def _entry_end(text: str, start: int, known_starts: list[str]) -> int:
+    """Return where the LOCATION entry beginning at `start` ends.
+
+    An entry stops before a blank line, another token line, a `The ... —` lead-in,
+    or a line that opens another set/prop block (text-only props may have no lead-in).
+    """
+    pos = text.find("\n", start)
+    while pos != -1:
+        nxt = text.find("\n", pos + 1)
+        line = text[pos + 1 : nxt if nxt != -1 else len(text)].strip()
+        if (
+            not line
+            or "[gambar_" in line
+            or re.match(r"(?:The|A|An)\s[^\u2014\n]{0,60}\s\u2014", line)
+            or any(line.startswith(head) for head in known_starts)
+        ):
+            return pos
+        pos = nxt
+    return len(text.rstrip())
+
+
 def _sync_location_block(loc_block: str, sets: dict[str, Any]) -> str:
     new_block = loc_block
-    for _nama, s in sets.items():
+    for name, s in sets.items():
         tok = s["token"]
         if not tok:
             continue
-        pattern = re.compile(
-            rf"(^[^\n]*\[{re.escape(tok)}\]\s*—\s*)(.*?)(?=\n(?:[^\n]*\[gambar_|The\s+[a-z]+\s+—|\s*$))",
-            re.M | re.S,
-        )
-        m = pattern.search(new_block)
-        if m:
-            existing_desc = rata(m.group(2))
-            locked_desc = rata(s["blok"])
-            if existing_desc != locked_desc:
-                wrapped = _wrap_text(m.group(1) + s["blok"].strip())
-                new_block = new_block[: m.start()] + wrapped + new_block[m.end() :]
+        m = re.search(rf"^[^\n]*\[{re.escape(tok)}\]\s*\u2014\s*", new_block, re.M)
+        if not m:
+            continue
+        locked_desc = rata(s["blok"])
+        if rata(new_block[m.end() :]).startswith(locked_desc):
+            continue
+        other_heads = [
+            " ".join(v["blok"].split()[:4]) for k, v in sets.items() if k != name and v["blok"].strip()
+        ]
+        end = _entry_end(new_block, m.end(), other_heads)
+        wrapped = _wrap_text(m.group(0) + s["blok"].strip())
+        new_block = new_block[: m.start()] + wrapped + new_block[end:]
     return new_block
 
 
@@ -161,7 +183,7 @@ def compute_prompt_video_sync(
             if desired_files:
                 desired_line = "Lampirkan: " + ", ".join(f"`{fn}`" for fn in desired_files)
                 if re.search(r"^Lampirkan:.*$", sek, re.M):
-                    sek_updated = re.sub(r"^Lampirkan:.*$", desired_line, sek, count=1, flags=re.M)
+                    sek_updated = re.sub(r"^Lampirkan:.*$", lambda _m: desired_line, sek, count=1, flags=re.M)
                     if sek_updated != sek:
                         sek = sek_updated
                         changed += 1
@@ -174,13 +196,13 @@ def compute_prompt_video_sync(
             char_m = re.search(r"(CHARACTERS \(from reference images\)\n.*?)(?=\nLOCATION\b)", new_blk, re.S)
             if char_m:
                 synced_char = _sync_characters_block(char_m.group(1), cast).rstrip() + "\n"
-                if synced_char != char_m.group(1):
+                if synced_char.split() != char_m.group(1).split():
                     new_blk = new_blk[: char_m.start(1)] + synced_char + new_blk[char_m.end(1) :]
 
             loc_m = re.search(r"(LOCATION \(from references\)\n.*?)(?=\n(?:CONTINUITY|AUDIO)\b)", new_blk, re.S)
             if loc_m:
                 synced_loc = _sync_location_block(loc_m.group(1), sets)
-                if synced_loc != loc_m.group(1):
+                if synced_loc.split() != loc_m.group(1).split():
                     new_blk = new_blk[: loc_m.start(1)] + synced_loc + new_blk[loc_m.end(1) :]
 
             if new_blk != blk:

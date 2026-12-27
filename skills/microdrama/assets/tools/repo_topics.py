@@ -44,8 +44,8 @@ CURATED_TOPICS = [
 ]
 
 REPO_DESCRIPTION = (
-    "Precision AI Live-Action Video & Microdrama Production System v4.0 — "
-    "7-Gate Workflow, 30-Point Verifier, MCP Server v2, Multi-Model & NLE Exporter, Live Studio."
+    "Precision AI Live-Action Video & Microdrama Production System v4.1 — "
+    "7-Gate Workflow, 32-Point Verifier, MCP Server v2, Multi-Model & NLE Exporter, Live Studio."
 )
 REPO_HOMEPAGE = "https://github.com/roedyrustam/microdrama"
 

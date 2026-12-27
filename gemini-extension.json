@@ -1,7 +1,7 @@
 {
   "name": "microdrama",
   "displayName": "Microdrama",
-  "version": "4.1.0",
+  "version": "4.1.1",
   "description": "Precision AI live-action video architecture & prompt engineering system v4.1 — 7 gated workflows, native microdrama-director subagent, 32-point semantic & Google Flow policy verifier, MCP Server v2 (15 tools + resources + prompts), multi-model JSON (including --target flow) & SRT/VTT/EDL exporter, Live Local Studio v4.1, and post-gen clip dissection.",
   "logo": "assets/logo.svg",
   "icon": "assets/logo.svg",
@@ -9,7 +9,7 @@
     "name": "Roedy Rustam",
     "url": "https://github.com/roedyrustam"
   },
-  "homepage": "https://github.com/roedyrustam/microdarama",
-  "repository": "https://github.com/roedyrustam/microdarama",
+  "homepage": "https://github.com/roedyrustam/microdrama",
+  "repository": "https://github.com/roedyrustam/microdrama",
   "license": "MIT"
 }

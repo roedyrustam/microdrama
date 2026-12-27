@@ -1,5 +1,5 @@
 name: Bug Report
-description: Laporkan bug pada CLI, Verifier 30-Poin, Live Studio, MCP Server, atau Dissector.
+description: Laporkan bug pada CLI, Verifier 32-Poin, Live Studio, MCP Server, atau Dissector.
 title: "[Bug]: "
 labels: ["bug"]
 body:

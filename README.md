@@ -6,7 +6,7 @@
 
 **Rancang film & microdrama AI layaknya produksi sungguhan — dengan Modular Stdlib Engine (`microdrama_pkg`), Verifier 32-Poin, Google Flow Prominent-People & Historical Policy Guard, MCP Server v2 (15 Tools + Resources + Prompts), Multi-Model Exporter (Google Flow, Kling, Seedance, Veo 3.1, Sora 2, Runway Gen-4.5, ComfyUI), NLE/Voice Export (SRT/WebVTT/EDL), Live Studio v4.1 (`board.html` & hardened `serve`), subagen `microdrama-director`, dan Dissector v2 (ffmpeg freeze-detect + Whisper).**
 
-[![Version](https://img.shields.io/badge/version-4.1.0-2f6fd6?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-4.1.1-2f6fd6?style=flat-square)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3fa34d?style=flat-square)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.10%2B%20Stdlib%20Only-1c2a4a?style=flat-square)](assets/tools/check_prompts.py)
 [![Checks](https://img.shields.io/badge/Verifier-32%20Automated%20Checks-18b981?style=flat-square)](#peningkatan-utama-v20)
@@ -132,7 +132,7 @@ Instalasi global (`sync-plugin --global`) otomatis menempatkan dan memverifikasi
 ## Tata Letak Berkas
 
 ```text
-├── plugin.json · gemini-extension.json · pyproject.toml   # Manifes lintas platform & Python wheel (v4.1.0)
+├── plugin.json · gemini-extension.json · pyproject.toml   # Manifes lintas platform & Python wheel (v4.1.1)
 ├── SKILL.md · CLAUDE.md · CODEX.md                        # Pintu masuk AI Agent (Antigravity, Gemini, Claude, Codex)
 ├── PRD.md · ERD.md · DOCUMENTATION.md · CHANGELOG.md      # Spesifikasi arsitektur & riwayat rilis
 ├── CONTRIBUTING.md · CODE_OF_CONDUCT.md · SECURITY.md     # Panduan kontribusi komunitas open-source

@@ -369,5 +369,29 @@ class TestMicrodramaV4(unittest.TestCase):
         self.assertEqual(diag, 0)
 
 
+class TestRegressions411(unittest.TestCase):
+    def test_sync_keeps_text_only_props_below_a_plated_set(self) -> None:
+        from microdrama_pkg.sync_engine import _sync_location_block
+
+        sets = {
+            "ROOM": {"token": "gambar_room", "blok": "A small room with one window."},
+            "BOX": {"token": None, "blok": "A brown box with clear tape."},
+        }
+        for lead in ("The box in his hand \u2014 ", ""):
+            tail = f"{lead}A brown box with clear tape.\n"
+            stale = "LOCATION\nThe room [gambar_room] \u2014 An old description.\n" + tail
+            synced = _sync_location_block(stale, sets)
+            self.assertIn("A small room with one window.", synced)
+            self.assertNotIn("An old description.", synced)
+            self.assertTrue(synced.endswith(tail), synced)
+
+    def test_sync_is_a_no_op_on_benchmarks(self) -> None:
+        from microdrama_pkg.sync_engine import sync_project
+
+        for project in (REPO_ROOT / "assets" / "contoh").iterdir():
+            if project.is_dir():
+                self.assertEqual(sync_project(project, dry_run=True)["total_changes"], 0, project.name)
+
+
 if __name__ == "__main__":
     unittest.main()

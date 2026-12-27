@@ -43,7 +43,7 @@ python assets/tools/microdrama_cli.py doctor
 # 4. Jalankan seluruh unit & integration test
 python -m unittest discover -s tests -v
 
-# 5. Pastikan kedua proyek benchmark lolos 30-Point Verifier (--strict)
+# 5. Pastikan kedua proyek benchmark lolos 32-Point Verifier (--strict)
 python assets/tools/check_prompts.py assets/contoh/alamat-yang-sama --strict
 python assets/tools/check_prompts.py assets/contoh/unit-7 --strict
 
